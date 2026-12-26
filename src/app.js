@@ -9,7 +9,7 @@ const blank = () => ({ q: '', author: '', subject: '', maslak: '', tongue: '', s
 const PAGES = root.dataset.pages === '1';                 // the built site has real /book/…/ pages for the library's own books
 let x, own = [], store = {}, meta = { authors: {}, languages: {} }, timer;
 
-const href = (kind, b) => kind === 'home' ? (PAGES ? './' : '#home') : kind === 'author' ? `${PAGES ? './' : ''}#author-${b.lang}-${authorId(b.author)}` : kind === 'book' ? (PAGES && b.own ? `book/${b.id}/` : `${PAGES ? './' : ''}#book-${b.id}`) : `${PAGES ? './' : ''}#${kind}`;
+const href = (kind, b) => kind === 'home' ? (PAGES ? './' : '#home') : kind === 'author' ? `${PAGES ? './' : ''}#author-${x?.books === 'all' ? 'all' : b.lang}-${authorId(b.author)}` : kind === 'book' ? (PAGES && b.own ? `book/${b.id}/` : `${PAGES ? './' : ''}#book-${b.id}`) : `${PAGES ? './' : ''}#${kind}`;
 const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
 // A copy of the feed beside the site is used first; without one, the books come straight from the feed's own site.
 async function feed(name) { const { local, remote } = x.site.feed; if (feed.base) return json(feed.base + name); try { const d = await json(local + name); feed.base = local; return d; } catch (e) { if (!remote) throw e; const d = await json(remote + name); feed.base = remote; return d; } }
@@ -21,6 +21,7 @@ function put(lang, rows, sections) {
   store[lang] = { ...store[lang], books, tally, byId: new Map(books.map(b => [b.id, b])), sections };
 }
 async function open(lang) {
+  if (lang === 'all') return Promise.all(LANGS.map(open));
   if (store[lang]) return store[lang].ready;
   put(lang, [], {});
   return store[lang].ready = (async () => {
@@ -31,39 +32,52 @@ async function open(lang) {
     store[lang].loading = false; redraw(lang); warm(store[lang].books);
   })();
 }
-const redraw = lang => { if (x.preview) return; if (x.books === lang || x.route === 'saved') draw(x.route === 'book' && $('.sheet') ? 'side' : 'list'); };
+// 'all' is every language at once, put together from the lists that have arrived so far.
+let whole = { key: [] };
+function shelf(lang) {
+  if (lang !== 'all') return store[lang];
+  const have = LANGS.map(l => store[l]).filter(Boolean), key = have.map(s => s.books);
+  if (key.length !== whole.key.length || key.some((k, i) => k !== whole.key[i])) {
+    const tally = { all: 0, maslak: {}, tongue: {}, subject: {}, sec: {}, src: {}, century: {} };
+    for (const { tally: t } of have) { tally.all += t.all; for (const k in t) if (k !== 'all') for (const v in t[k]) tally[k][v] = (tally[k][v] || 0) + t[k][v]; }
+    whole = { key, books: key.flat().sort((a, b) => a.rank - b.rank), tally, byId: { get: id => have.map(s => s.byId.get(id)).find(Boolean) } };
+  }
+  return { ...whole, full: have.length === LANGS.length && have.every(s => s.full), loading: have.some(s => s.loading), failed: have.some(s => s.failed) };
+}
+const redraw = lang => { if (x.preview) return; if (x.books === lang || x.books === 'all' || x.route === 'saved') draw(x.route === 'book' && $('.sheet') ? 'side' : 'list'); };
 // Search text is prepared a little at a time, so that typing never waits for a large catalogue.
 function warm(books, i = 0) { const end = Math.min(i + 400, books.length); for (; i < end; i++) if (!books[i]._t) index(books[i]); if (i < books.length) setTimeout(() => warm(books, i), 8); }
 
 function results() {
-  const f = x.f, terms = words(f.q); let r = store[x.books].books;
+  const f = x.f, terms = words(f.q); let r = shelf(x.books).books;
   for (const k of ['subject', 'maslak', 'tongue', 'src', 'century']) if (f[k]) r = r.filter(b => String(b[k]) === f[k]);
   if (f.author) r = r.filter(b => b.author && authorId(b.author) === f.author);
   if (f.sec) r = r.filter(b => b.sec.includes(f.sec));
   if (terms.length) r = r.map(b => [score(b, terms), b]).filter(p => p[0]).sort((a, b) => b[0] - a[0] || a[1].rank - b[1].rank).map(p => p[1]);
   if (f.sort === 'pop') r = [...r].sort((a, b) => b.pop - a.pop || a.rank - b.rank);
-  if (f.sort === 'title') { const c = new Intl.Collator(x.books === 'ar' ? 'ar' : x.books === 'ur' ? 'ur' : 'en'); r = [...r].sort((a, b) => c.compare(V.title(a, x), V.title(b, x))); }
+  if (f.sort === 'title') { const c = new Intl.Collator(x.books === 'ar' ? 'ar' : ['ur', 'all'].includes(x.books) ? 'ur' : 'en'); r = [...r].sort((a, b) => c.compare(V.title(a, x), V.title(b, x))); }
   return r;
 }
 function where() {
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch {}
   if (!h) return location.pathname === start ? [root.dataset.kind || 'home', root.dataset.id] : ['home'];
-  const a = h.match(/^author-(ur|ar|en|hi|xx)-([a-z0-9]+)$/); if (a) return ['author', a[2], a[1]];
+  const a = h.match(/^author-(all|ur|ar|en|hi|xx)-([a-z0-9]+)$/); if (a) return ['author', a[2], a[1]];
   return h.startsWith('book-') ? ['book', h.slice(5)] : [h];
 }
 function draw(move) {
   const [kind, id, al] = where(), app = $('#app'), at = document.activeElement?.id, caret = at === 'q' ? $('#q').selectionStart : null, scroll = $('#side').scrollTop;
-  const pre = kind === 'book' && id.match(/^(ur|ar|en|hi|xx)-/); let b, bl = x.books;
-  if (kind === 'book') { b = own.find(o => o.id === id); if (b) bl = b.lang; else if (pre) bl = pre[1]; }
+  const pre = kind === 'book' && id.match(/^(ur|ar|en|hi|xx)-/); let b, bl = x.books, one = '';
+  if (kind === 'book') { b = own.find(o => o.id === id); one = b ? b.lang : pre ? pre[1] : ''; if (one && bl !== 'all') bl = one; }
   if (kind === 'author') bl = al;
   if (bl !== x.books) { x.books = bl; Object.assign(x.f, blank()); }
   if (kind === 'author' && x.f.author !== id) x.f = { ...blank(), author: id };
   if (kind !== 'author' && move === 'route') x.f.author = '';
-  open(bl);
-  const s = store[bl]; b = s.byId.get(id) || b;
+  open(bl === 'all' && one ? one : bl);
+  const s = shelf(bl), src = one ? store[one] : s; b = s.byId.get(id) || b;
   x.saved = mem.get('saved', []); x.route = kind; x.all = s.books; x.tally = s.tally; x.updated = meta.updated;
   x.note = s.loading && !x.preview ? x.L.loadingAll : s.failed ? x.L.failAll : '';
   x.tabs = LANGS.map(l => [l, store[l]?.full ? store[l].books.length : (meta.languages[l]?.group_count || 0) + own.filter(o => o.lang === l).length || store[l]?.books.length || 0]);
+  x.tabs.unshift(['all', x.tabs.reduce((n, t) => n + t[1], 0)]);
   root.lang = x.lang; root.dir = x.L.dir;
   $('#side').innerHTML = V.side(x); $('#side').scrollTop = scroll; $('footer').innerHTML = V.footer(x); $('#dock').innerHTML = V.dock(x); theme();
   $('#brand2').textContent = x.site.name[x.lang];
@@ -72,7 +86,7 @@ function draw(move) {
     let name = '';
     if (kind === 'home' || kind === 'browse' || kind === 'author') { const r = results(); app.innerHTML = V.list(x, r); if (kind === 'author') name = r[0] ? V.author(r[0], x) : x.L.author; }
     else if (kind === 'book' && b) { app.innerHTML = V.book(b, x); name = V.title(b, x); }
-    else if (kind === 'book' && pre && !s.full && !s.failed) app.innerHTML = `<p class="status" role="status">${x.L.loadingAll}</p>`;
+    else if (kind === 'book' && pre && !src.full && !src.failed) app.innerHTML = `<p class="status" role="status">${x.L.loadingAll}</p>`;
     else if (kind === 'saved') { x.saved.forEach(i => { const m = i.match(/^(ur|ar|en|hi|xx)-/); if (m) open(m[1]); }); const find = i => own.find(o => o.id === i) || LANGS.map(l => store[l]?.byId.get(i)).find(Boolean); app.innerHTML = V.saved(x, x.saved.map(find).filter(Boolean)); name = x.L.saved; }
     else { app.innerHTML = V.lost(x); name = x.L.lost; }
     document.title = name ? `${name} | ${x.site.name[x.lang]}` : x.site.name[x.lang];
@@ -115,7 +129,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'copyAll') copy(b, x.saved.map(i => own.find(o => o.id === i) || LANGS.map(l => store[l]?.byId.get(i)).find(Boolean)).filter(Boolean).map(i => V.cite(i, x)).join('\n'));
 });
 document.addEventListener('change', e => { if (e.target.id === 'sort') change({ sort: e.target.value }); });
-document.addEventListener('input', e => { if (e.target.id === 'q') { clearTimeout(timer); timer = setTimeout(() => change({ q: e.target.value.trim() }), store[x.books].books.length > 5000 ? 320 : 140); } });
+document.addEventListener('input', e => { if (e.target.id === 'q') { clearTimeout(timer); timer = setTimeout(() => change({ q: e.target.value.trim() }), shelf(x.books).books.length > 5000 ? 320 : 140); } });
 document.addEventListener('submit', e => { if (e.target.id === 'find' || e.target.querySelector('#q')) { e.preventDefault(); clearTimeout(timer); change({ q: $('#q').value.trim() }); $('#q').blur(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 addEventListener('hashchange', () => { if (x) draw('route'); });
@@ -125,7 +139,7 @@ const th = mem.get('theme'); if (th && !root.dataset.theme) root.dataset.theme =
 try {
   const { site, books } = await json('catalog.json'), lang = T[mem.get('lang')] ? mem.get('lang') : 'ur';
   setup(site.aliases, site.subjects, site.sameAuthor); own = books.map(b => fromOwn(b, site));
-  x = { site, subj: Object.fromEntries(site.subjects.map(s => [s.id, s])), lang, L: T[lang], href, aid: authorId, per: 24, preview: root.dataset.preview === '1', books: LANGS.includes(mem.get('books')) ? mem.get('books') : 'ur' };
+  x = { site, subj: Object.fromEntries(site.subjects.map(s => [s.id, s])), lang, L: T[lang], href, aid: authorId, per: 24, preview: root.dataset.preview === '1', books: ['all', ...LANGS].includes(mem.get('books')) ? mem.get('books') : 'ur' };
   x.f = blank();
   meta = await feed('meta.json').then(m => ({ authors: {}, languages: {}, ...m })).catch(() => meta);
   if (x.preview) {
