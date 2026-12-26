@@ -59,8 +59,8 @@ function page(path, { title, desc, app, kind = 'home', id = '', data, img }) {
 }
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
 for (const f of ['app.js', 'view.js', 'i18n.js', 'search.js', 'rows.js']) cpSync(`src/${f}`, `${out}/${f}`);
-const font = 'fonts/jameel-noori-nastaleeq.woff2', ship = !preview && existsSync(font);
-if (ship) cpSync('fonts', `${out}/fonts`, { recursive: true });
+const font = 'fonts/jameel-noori-nastaleeq.woff2', pieces = [0, 1].map(i => `${font}.part${i}`), ship = !preview && pieces.every(existsSync);
+if (ship) { mkdirSync(`${out}/fonts`); writeFileSync(`${out}/${font}`, Buffer.concat(pieces.map(f => rd(f)))); }   // kept in two pieces: GitHub's web upload prefers small files
 if (have) cpSync(feed, `${out}/data`, { recursive: true });
 if (preview) put('covers.json', JSON.stringify(Object.fromEntries(readdirSync('covers').map(f => [`covers/${f}`, rd(`covers/${f}`, 'base64')]))));   // the preview is one small bundle
 put('style.css', rd('src/style.css', 'utf8').replace('/*FONT*/', ship ? `,url(${font}) format("woff2")` : ''));
