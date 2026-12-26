@@ -58,17 +58,43 @@
   "tq": {
    "ur": "شیخ الاسلام ڈاکٹر محمد طاہرالقادری",
    "ar": "شيخ الإسلام الدكتور محمد طاهر القادري",
-   "en": "Shaykh-ul-Islam Dr Muhammad Tahir-ul-Qadri"
+   "en": "Shaykh-ul-Islam Dr Muhammad Tahir-ul-Qadri",
+   "page": "Dr-Muhammad-Tahir-ul-Qadri"
   },
   "fq": {
    "ur": "فرید ملت ڈاکٹر فرید الدین قادری",
    "ar": "فريد الملة الدكتور فريد الدين القادري",
-   "en": "Farid-e-Millat Dr Farid-ud-Din Qadri"
+   "en": "Farid-e-Millat Dr Farid-ud-Din Qadri",
+   "page": "Dr-Farid-ud-Din-Qadri"
   },
   "mp": {
    "ur": "منہاج پبلیکیشن",
    "ar": "منهاج للنشر",
-   "en": "Minhaj Publications"
+   "en": "Minhaj Publications",
+   "page": "Minhaj-ul-Quran-Publications"
+  },
+  "": {
+   "ur": "",
+   "ar": "",
+   "en": ""
+  },
+  "hn": {
+   "ur": "پروفیسر ڈاکٹر حسن محی الدین قادری",
+   "ar": "الأستاذ الدكتور حسن محيي الدين القادري",
+   "en": "Prof Dr Hassan Mohi-ud-Din Qadri",
+   "page": "Dr-Hassan-Mohi-ud-Din-Qadri"
+  },
+  "hs": {
+   "ur": "پروفیسر ڈاکٹر حسین محی الدین قادری",
+   "ar": "الأستاذ الدكتور حسين محيي الدين القادري",
+   "en": "Prof Dr Hussain Mohi-ud-Din Qadri",
+   "page": "Dr-Hussain-Mohi-ud-Din-Qadri"
+  },
+  "hm": {
+   "ur": "شیخ حماد مصطفیٰ المدنی القادری",
+   "ar": "الشيخ حماد مصطفى المدني القادري",
+   "en": "Shaykh Hammad Mustafa al-Madani al-Qadri",
+   "page": "Shaykh-Hammad-Mustafa"
   }
  },
  "subjects": [
@@ -300,6 +326,18 @@
   "fq": [
    "فرید الدین قادری",
    "farid ud din qadri"
+  ],
+  "hn": [
+   "حسن محی الدین قادری",
+   "hassan mohi ud din qadri"
+  ],
+  "hs": [
+   "حسین محی الدین قادری",
+   "hussain mohi ud din qadri"
+  ],
+  "hm": [
+   "حماد مصطفیٰ المدنی",
+   "hammad mustafa al madani"
   ]
  },
  "authorNames": {
@@ -460,7 +498,10 @@
    "tag": "so"
   },
   "no": {
-   "tag": "no"
+   "tag": "no",
+   "ur": "نارویجن",
+   "ar": "النرويجية",
+   "en": "Norwegian"
   }
  }
 }
