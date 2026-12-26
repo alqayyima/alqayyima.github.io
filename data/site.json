@@ -257,7 +257,9 @@
  "feed": {
   "local": "data/",
   "remote": "https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/data/",
-  "hideMaslak": [],
+  "hideMaslak": [
+   "qadiani"
+  ],
   "credit": {
    "name": "المکتبۃ الباسقۃ",
    "url": "https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/"
