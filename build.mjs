@@ -58,6 +58,7 @@ for (const b of all) { for (const k of ['maslak', 'subject', 'src', 'century']) 
 setup(site.aliases, site.subjects, site.sameAuthor);
 const href = (k, b) => k === 'home' ? (preview ? '#home' : './') : k === 'author' ? `${preview ? '' : './'}#author-${b.lang}-${authorId(b.author)}` : k === 'book' ? (!preview && b.own ? `book/${b.id}/` : `${preview ? '' : './'}#book-${b.id}`) : `${preview ? '' : './'}#${k}`;
 const tabs = ['ur', 'ar', 'en', 'hi', 'xx'].map(l => [l, l === 'ur' ? all.length : own.filter(b => b.lang === l).length + (meta.languages[l]?.group_count || (preview && l !== 'xx' ? load(`books-${l}.json`).length : 0))]);
+tabs.unshift(['all', tabs.reduce((n, t) => n + t[1], 0)]);
 const x = { site, subj, lang: 'ur', L: T.ur, href, aid: authorId, per: 24, books: 'ur', all, tally, tabs, saved: [], preview, updated: meta.updated, f: { q: '', page: 1, sort: 'feat' } };
 const tpl = rd('src/index.html', 'utf8'), fill = v => tpl.replace(/(href="style\.css|src="app\.js)/g, `$1${stamp()}`).replace(/\{\{(\w+)\}\}/g, (_, k) => v[k]);
 function stamp() { return ver; }
