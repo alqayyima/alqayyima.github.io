@@ -15,7 +15,11 @@ async function get(path, tries = 3) {
 const pairs = xml => [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>(?:\s*<lastmod>([^<]*)<\/lastmod>)?/g)].map(m => [plain(m[1]), m[2] || '']);
 export function read(html, url, code) {
   let b;
-  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) try { for (const d of [JSON.parse(m[1])].flat()) { if (d['@type'] === 'Book') b ||= d; else if (d.mainEntity?.['@type'] === 'Book') b ||= d.mainEntity; } } catch {}
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) try { for (const d of [JSON.parse(m[1].replace(/[\u0000-\u001f]+/g, ' '))].flat()) { if (d['@type'] === 'Book') b ||= d; else if (d.mainEntity?.['@type'] === 'Book') b ||= d.mainEntity; } } catch {}
+  if (!b) {   // the site sometimes leaves a stray quote in this block: read its fields one by one
+    const raw = (html.match(/<script type="application\/ld\+json">((?:(?!<\/script>)[\s\S])*?"@type":\s*"Book"[\s\S]*?)<\/script>/) || [])[1];
+    if (raw) { const f = k => (raw.match(new RegExp(`"${k}":\\s*"(.*)"\\s*,?\\s*$`, 'm')) || [])[1]; b = { name: f('name'), alternateName: f('alternateName'), image: f('image'), datePublished: f('datePublished'), author: (raw.match(/"author":\s*\{[^}]*?"name":\s*"([^"]*)"/) || [])[1] }; }
+  }
   const title = plain(b?.name); if (!title) return null;
   const genre = [].concat(b.genre || []).join(' '), pdf = (html.match(/https:\/\/data2\.dawateislami\.net\/Data\/Books\/Download\/+[^"' ]+?\.pdf/) || [''])[0], alt = plain(b.alternateName), xx = !KNOWN[code], slug = url.replace(/\/$/, '').split('/').pop();
   return [`dawateislami:${xx ? code + '/' : ''}${slug}`, title, plain(typeof b.author === 'object' ? b.author?.name : b.author), (SUBJECT.find(([re]) => re.test(genre)) || [0, 'other'])[1], 'ahlesunnat', null, `${title} ${slug}`, 300,
@@ -35,7 +39,7 @@ export async function dawat(have) {
   const work = async () => { while (todo.length && bad < 60) { const [u, [code, mod]] = todo.shift(); try { const row = read(await get(encodeURI(decodeURI(u))), u, code); if (row) { cache[u] = { mod, row }; n++; } } catch (e) { bad++; if (bad < 6) console.log('::warning::' + e.message); } } };
   await Promise.all(Array.from({ length: 6 }, work));
   mkdirSync('.cache', { recursive: true }); writeFileSync(CACHE, JSON.stringify(cache));
-  for (const u of found.keys()) if (cache[u]) { const [code] = found.get(u); (out[KNOWN[code] || 'xx'] ||= []).push(cache[u].row); }
+  for (const u of found.keys()) if (cache[u]) { const [code] = found.get(u); const row = [...cache[u].row]; row[6] = `${code} ${same(u)}`; (out[KNOWN[code] || 'xx'] ||= []).push(row); }   // translations of one book stay separate books
   console.log(`dawateislami: read ${n} pages, ${bad} failed`);
   return out;
 }
