@@ -1,0 +1,294 @@
+{
+ "url": "https://alqayyima.github.io",
+ "name": {
+  "ur": "المکتبۃ القیمۃ",
+  "ar": "المكتبة القيمة",
+  "en": "Al-Maktaba al-Qayyima"
+ },
+ "featured": [
+  "Irfan-ul-Quran",
+  "Al-Minhaj-al-Sawi-min-al-Hadith-al-Nabawi",
+  "Milad-un-Nabi-The-Birth-of-the-Holy-Prophet"
+ ],
+ "aliases": {
+  "tawheed": "توحید",
+  "namaz": "نماز",
+  "roza": "روزہ",
+  "itikaf": "اعتکاف",
+  "hadees": "حدیث",
+  "hadith": "حدیث",
+  "ibadat": "عبادت",
+  "iman": "ایمان",
+  "zikr": "ذکر",
+  "dua": "دعا",
+  "huqooq": "حقوق",
+  "walidain": "والدین",
+  "aurat": "عورت",
+  "khawateen": "خواتین",
+  "seerat": "سیرت",
+  "sirat": "سیرت",
+  "tasawwuf": "تصوف",
+  "nubuwwat": "نبوت",
+  "inqilab": "انقلاب",
+  "bidat": "بدعت",
+  "tawassul": "توسل",
+  "ijtihad": "اجتہاد",
+  "maishat": "معیشت",
+  "science": "سائنس",
+  "fatiha": "فاتحہ",
+  "nisab": "نصاب",
+  "bachay": "بچوں",
+  "ghazali": "غزالی",
+  "bukhari": "بخاری",
+  "muslim": "مسلم",
+  "quran": "قرآن",
+  "tafseer": "تفسیر",
+  "tafsir": "تفسیر",
+  "fatawa": "فتاوی",
+  "sharah": "شرح",
+  "kashf": "کشف",
+  "jilani": "جیلانی",
+  "rumi": "رومی",
+  "saadi": "سعدی",
+  "tareekh": "تاریخ",
+  "tirmizi": "ترمذی",
+  "mishkat": "مشکوٰۃ"
+ },
+ "authors": {
+  "tq": {
+   "ur": "شیخ الاسلام ڈاکٹر محمد طاہرالقادری",
+   "ar": "شيخ الإسلام الدكتور محمد طاهر القادري",
+   "en": "Shaykh-ul-Islam Dr Muhammad Tahir-ul-Qadri"
+  },
+  "fq": {
+   "ur": "فرید ملت ڈاکٹر فرید الدین قادری",
+   "ar": "فريد الملة الدكتور فريد الدين القادري",
+   "en": "Farid-e-Millat Dr Farid-ud-Din Qadri"
+  },
+  "mp": {
+   "ur": "منہاج پبلیکیشن",
+   "ar": "منهاج للنشر",
+   "en": "Minhaj Publications"
+  }
+ },
+ "subjects": [
+  {
+   "id": "fatawa",
+   "ur": "فتاویٰ",
+   "ar": "الفتاوى",
+   "en": "Fatawa"
+  },
+  {
+   "id": "tafsir",
+   "ur": "تفسیر",
+   "ar": "التفسير",
+   "en": "Tafsir"
+  },
+  {
+   "id": "quran",
+   "ur": "علوم القرآن",
+   "ar": "علوم القرآن",
+   "en": "Quranic sciences"
+  },
+  {
+   "id": "sharh_hadith",
+   "ur": "شروحِ حدیث",
+   "ar": "شروح الحديث",
+   "en": "Hadith commentaries"
+  },
+  {
+   "id": "usul_hadith",
+   "ur": "اصولِ حدیث",
+   "ar": "مصطلح الحديث",
+   "en": "Hadith sciences"
+  },
+  {
+   "id": "hadith",
+   "ur": "حدیث",
+   "ar": "الحديث",
+   "en": "Hadith"
+  },
+  {
+   "id": "usul_fiqh",
+   "ur": "اصولِ فقہ",
+   "ar": "أصول الفقه",
+   "en": "Usul al-Fiqh"
+  },
+  {
+   "id": "fiqh",
+   "ur": "فقہ",
+   "ar": "الفقه",
+   "en": "Fiqh"
+  },
+  {
+   "id": "aqaid",
+   "ur": "عقائد",
+   "ar": "العقيدة",
+   "en": "Beliefs"
+  },
+  {
+   "id": "tasawwuf",
+   "ur": "تصوف",
+   "ar": "التصوف",
+   "en": "Tasawwuf"
+  },
+  {
+   "id": "azkar",
+   "ur": "دعا و اذکار",
+   "ar": "الأدعية والأذكار",
+   "en": "Duas and adhkar"
+  },
+  {
+   "id": "seerah",
+   "ur": "سیرت",
+   "ar": "السيرة",
+   "en": "Seerah"
+  },
+  {
+   "id": "naat",
+   "ur": "نعت و شاعری",
+   "ar": "المدائح والشعر",
+   "en": "Naat and poetry"
+  },
+  {
+   "id": "tareekh",
+   "ur": "تاریخ",
+   "ar": "التاريخ",
+   "en": "History"
+  },
+  {
+   "id": "tarajim",
+   "ur": "تراجم و سوانح",
+   "ar": "التراجم والسير",
+   "en": "Biographies"
+  },
+  {
+   "id": "taleem",
+   "ur": "تعلیماتِ اسلام",
+   "ar": "تعاليم الإسلام",
+   "en": "Teachings of Islam"
+  },
+  {
+   "id": "fikr",
+   "ur": "فکریات",
+   "ar": "الفكر",
+   "en": "Islamic thought"
+  },
+  {
+   "id": "iqtisad",
+   "ur": "اقتصادیات",
+   "ar": "الاقتصاد",
+   "en": "Economics"
+  },
+  {
+   "id": "qanoon",
+   "ur": "دستور و قانون",
+   "ar": "الدستور والقانون",
+   "en": "Constitution and law"
+  },
+  {
+   "id": "huqooq",
+   "ur": "حقوقِ انسانی",
+   "ar": "حقوق الإنسان",
+   "en": "Human rights"
+  },
+  {
+   "id": "science",
+   "ur": "اسلام اور سائنس",
+   "ar": "الإسلام والعلم",
+   "en": "Islam and science"
+  },
+  {
+   "id": "lugha",
+   "ur": "لغت و ادب",
+   "ar": "اللغة والأدب",
+   "en": "Language and literature"
+  },
+  {
+   "id": "nahw",
+   "ur": "نحو و صرف",
+   "ar": "النحو والصرف",
+   "en": "Grammar"
+  },
+  {
+   "id": "mantiq",
+   "ur": "منطق و فلسفہ",
+   "ar": "المنطق والفلسفة",
+   "en": "Logic and philosophy"
+  },
+  {
+   "id": "other",
+   "ur": "دیگر",
+   "ar": "أخرى",
+   "en": "Other"
+  }
+ ],
+ "feed": {
+  "local": "data/",
+  "remote": "https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/data/",
+  "hideMaslak": [],
+  "credit": {
+   "name": "المکتبۃ الباسقۃ",
+   "url": "https://abuameerkhusraw.github.io/al-maktaba-al-basiqa/"
+  }
+ },
+ "sources": {
+  "minhajbooks": "منہاج بکس",
+  "archive": "archive.org",
+  "idara": "دار اہل السنہ",
+  "telegram": "Telegram",
+  "dawateislami": "دعوت اسلامی",
+  "alahazratnetwork": "اعلیٰ حضرت نیٹ ورک",
+  "alahazratnet": "alahazrat.net",
+  "alarifeen": "العارفین",
+  "ataunnabi": "عطاء النبی",
+  "aswajabooks": "مكتبة أهل السنة والجماعة",
+  "kitabosunnat": "کتاب و سنت (محدث لائبریری)",
+  "archivefile": "archive.org (مجموعے)",
+  "rekhta": "ریختہ",
+  "scribd": "Scribd",
+  "gdrive": "Google Drive (درسی کتب)",
+  "islamtheworld": "Islam the World Religion"
+ },
+ "famous": {
+  "ur": [
+   "عرفان القرآن",
+   "المنہاج السوی",
+   "میلاد النبی",
+   "کتاب التوحید",
+   "صحیح بخاری",
+   "فتاویٰ رضویہ",
+   "بہار شریعت",
+   "کنز الایمان",
+   "مرآۃ المناجیح",
+   "کشف المحجوب",
+   "احیاء علوم",
+   "ضیاء النبی",
+   "جاء الحق"
+  ],
+  "ar": [
+   "صحيح البخاري",
+   "صحيح مسلم",
+   "فتح الباري",
+   "شرح معاني الآثار",
+   "الدر المنثور",
+   "الفتوحات المكية",
+   "مرقاة المفاتيح",
+   "البناية"
+  ],
+  "en": [
+   "Quran",
+   "Hedaya",
+   "Tafsir",
+   "Bukhari",
+   "Muslim",
+   "Muhammad"
+  ],
+  "hi": [
+   "बुख़ारी",
+   "मुस्लिम",
+   "कन्ज़ुल ईमान",
+   "तिर्मिज़ी"
+  ]
+ }
+}
