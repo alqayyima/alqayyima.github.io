@@ -15,7 +15,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
@@ -24,6 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/cache@v4   # book pages already read from dawateislami.net
+        with:
+          path: .cache
+          key: books-${{ github.run_id }}
+          restore-keys: books-
       - name: Save today's copy of the catalogue
         run: node import.mjs || echo "::warning::The feed did not answer. The site will read it live."
       - run: node build.mjs
