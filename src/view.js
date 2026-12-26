@@ -54,7 +54,7 @@ export function list(x, r) {
   const name = { tongue: v => esc(tongue(v, x)), maslak: v => L.maslaks[v], subject: v => esc(x.subj[v][x.lang]), sec: v => L.sec[v], src: v => esc(x.site.sources[v] || v), century: v => L.cent(v) };
   const pages = Math.max(1, Math.ceil(r.length / x.per)), at = Math.min(f.page, pages), show = r.slice((at - 1) * x.per, at * x.per);
   const who = f.author && (r[0] || x.all.find(b => b.author && x.aid(b.author) === f.author));
-  const name1 = who ? `<span lang="${script(author(who, x))}">${esc(author(who, x))}</span>` : L.author;
+  const full = who && (x.site.authors[f.author]?.[x.lang] || author(who, x)), name1 = who ? `<span lang="${script(full)}">${esc(full)}</span>` : L.author;
   const head = f.author ? `<h1 class="who" tabindex="-1">${name1}</h1><p class="status">${L.allBy}${who?.died ? ` · ${L.died(who.died)}` : ''}</p><div class="on">${on.map(k => `<button type="button" data-f="${k}" data-v="">${name[k](f[k])} ✕</button>`).join('')}${f.q ? `<button type="button" id="noq">"${esc(f.q)}" ✕</button>` : ''}<button type="button" id="clear">${L.clear}</button></div>`
     : on.length || f.q ? `<h1 class="sr" tabindex="-1">${L.books[x.books]}</h1><div class="on">${on.map(k => `<button type="button" data-f="${k}" data-v="">${name[k](f[k])} ✕</button>`).join('')}${f.q ? `<button type="button" id="noq">"${esc(f.q)}" ✕</button>` : ''}<button type="button" id="clear">${L.clear}</button></div>`
     : at > 1 ? `<h1 class="sr" tabindex="-1">${L.books[x.books]}</h1>` : `<h1 class="sr" tabindex="-1">${esc(x.site.name[x.lang])}</h1><p class="intro">${L.intro(x.tabs.filter(e => e[1] && e[0] !== 'all').map(([k, n]) => [L.langs[k], num(n)]), num(x.tabs[0][1]))}${x.preview ? ` ${L.preview}` : ''}</p>
