@@ -4,10 +4,14 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 // The ﷺ ligature is drawn very large in most Nastaliq fonts, so it gets its own size.
 export const txt = s => esc(s).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
 export const num = n => Number(n || 0).toLocaleString('en-US');
-export const title = (b, x) => (x.lang !== 'ur' && b.alt && (b.own ? x.lang === 'en' : true)) ? b.alt : b.title;
+export const title = (b, x) => (b.lang !== 'xx' && x.lang !== 'ur' && b.alt && (b.own ? x.lang === 'en' : true)) ? b.alt : b.title;
 export const author = (b, x) => b.own ? x.site.authors[b.authorKey][x.lang] : b.author;
 export const cite = (b, x) => [author(b, x), title(b, x), b.year, b.page].filter(Boolean).join(x.L.sep);
 const script = s => /[\u0900-\u097f]/.test(s) ? 'hi' : /[\u0600-\u06ff]/.test(s) ? (/[ةيكىأإ]/.test(s) && !/[یکےٹڈڑگچپہں]/.test(s) ? 'ar' : 'ur') : 'en';
+const spoken = {};
+export function tongue(code, x) { const v = x.site.tongues[code] || { tag: code }; if (v[x.lang]) return v[x.lang]; try { spoken[x.lang] ||= new Intl.DisplayNames([x.lang], { type: 'language' }); return spoken[x.lang].of(v.tag); } catch { return code; } }
+// Titles in other languages carry their own language tag, so the browser picks a fitting font and direction.
+const tt = (b, x) => b.lang === 'xx' ? `<span class="t" lang="${(x.site.tongues[b.tongue] || {}).tag || ''}" dir="auto">${txt(b.title)}</span>` : t(title(b, x));
 const t = s => `<span class="t" lang="${script(s)}">${txt(s)}</span>`;
 const out = (href, label, cls = '') => href ? `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : '';
 const star = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -15,10 +19,10 @@ export const mark = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7c
 
 export const cover = b => `<span class="cover"><span class="blank" lang="ur" dir="auto">${txt(b.title)}</span>${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
 const by = (b, x) => { const a = author(b, x); const n = `<span lang="${script(a || 'ا')}">${esc(a || x.L.unknown)}</span>`; return `${a ? `<a href="${x.href('author', b)}" title="${esc(x.L.byAuthor)}">${n}</a>` : n}${b.died ? ` · ${x.L.died(b.died)}` : ''}`; };
-const tags = (b, x) => `<button type="button" class="tag" data-f="subject" data-v="${b.subject}">${esc((x.subj[b.subject] || x.subj.other)[x.lang])}</button>${b.maslak !== 'none' ? `<button type="button" class="tag gold" data-f="maslak" data-v="${b.maslak}">${x.L.maslaks[b.maslak] || esc(b.maslak)}</button>` : ''}`;
+const tags = (b, x) => `${b.tongue ? `<button type="button" class="tag" data-f="tongue" data-v="${esc(b.tongue)}">${esc(tongue(b.tongue, x))}</button>` : ''}<button type="button" class="tag" data-f="subject" data-v="${b.subject}">${esc((x.subj[b.subject] || x.subj.other)[x.lang])}</button>${b.maslak !== 'none' ? `<button type="button" class="tag gold" data-f="maslak" data-v="${b.maslak}">${x.L.maslaks[b.maslak] || esc(b.maslak)}</button>` : ''}`;
 export const saveBtn = (b, x, big) => { const on = x.saved.includes(b.id), l = on ? x.L.unsave : x.L.save; return `<button type="button" class="${big ? 'btn save' : 'btn star'}" data-save="${b.id}" aria-pressed="${on}" aria-label="${l}" title="${l}">${star}${big ? l : ''}</button>`; };
 export const card = (b, x) => `<li class="card"><a class="pic" href="${x.href('book', b)}" tabindex="-1" aria-hidden="true">${cover(b)}${b.n > 1 ? `<span class="badge">${x.L.copies(num(b.n))}</span>` : b.pages ? `<span class="badge">${x.L.pages(num(b.pages))}</span>` : ''}</a>
-<h3><a href="${x.href('book', b)}">${t(title(b, x))}</a></h3><p class="by">${by(b, x)}</p><p class="tags">${tags(b, x)}</p>
+<h3><a href="${x.href('book', b)}">${tt(b, x)}</a></h3>${b.lang === 'xx' && b.alt ? `<p class="roman"><bdi lang="en">${esc(b.alt)}</bdi></p>` : ''}<p class="by">${by(b, x)}</p><p class="tags">${tags(b, x)}</p>
 <div class="acts">${out(b.read || b.page, x.L.readS, 'btn solid')}<a class="btn" href="${x.href('book', b)}">${x.L.details}</a>${saveBtn(b, x)}</div></li>`;
 const grid = (bs, x) => `<ul class="grid">${bs.map(b => card(b, x)).join('')}</ul>`;
 
@@ -32,8 +36,9 @@ export function side(x) {
 <a class="brand" href="${x.href('home')}"><span class="seal">${mark}</span><span><b>${esc(x.site.name[x.lang])}</b><small>${L.sub}</small></span></a>
 <div class="langs">${[['ur', 'اردو'], ['ar', 'العربية'], ['en', 'English']].map(([k, n]) => `<button type="button" id="lang-${k}" data-ui="${k}" lang="${k}" aria-pressed="${k === x.lang}">${n}</button>`).join('')}</div>
 <button type="button" class="theme" id="theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
-<ul>${x.tabs.map(([k, n]) => row(`id="tab-${k}" data-books="${k}"`, L.books[k], n, k === x.books && x.route !== 'saved')).join('')}
+<ul>${x.tabs.filter(([k, n]) => k !== 'xx' || n || x.books === 'xx').map(([k, n]) => row(`id="tab-${k}" data-books="${k}"`, L.books[k], n, k === x.books && x.route !== 'saved')).join('')}
 <li><a href="${x.href('saved')}"${x.route === 'saved' ? ' aria-current="page"' : ''}><span>★ ${L.saved}</span><span class="n">${num(x.saved.length)}</span></a></li></ul>
+${x.books === 'xx' ? list('tongue', L.lang, Object.keys(tally.tongue).sort((a, b) => tally.tongue[b] - tally.tongue[a]).map(k => [k, esc(tongue(k, x)), tally.tongue[k]])) : ''}
 ${list('maslak', L.maslak, from('maslak', L.maslaks))}
 ${list('subject', L.subject, x.site.subjects.map(s => [s.id, esc(s[x.lang]), tally.subject[s.id]]))}
 ${secs.length ? `<h2>${L.special}</h2><ul>${secs.map(([k, l, n]) => row(`id="f-sec-${k}" data-f="sec" data-v="${k}"`, l, n, f.sec === k)).join('')}</ul>` : ''}
@@ -44,8 +49,8 @@ export const bar = x => `<button type="button" class="btn menu" id="menu" aria-c
 <label class="sort"><span>${x.L.sort}</span><select id="sort">${Object.entries(x.L.sorts).map(([k, l]) => `<option value="${k}"${x.f.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
 
 export function list(x, r) {
-  const { L, f, tally } = x, on = ['maslak', 'subject', 'sec', 'src', 'century'].filter(k => f[k]);
-  const name = { maslak: v => L.maslaks[v], subject: v => esc(x.subj[v][x.lang]), sec: v => L.sec[v], src: v => esc(x.site.sources[v] || v), century: v => L.cent(v) };
+  const { L, f, tally } = x, on = ['tongue', 'maslak', 'subject', 'sec', 'src', 'century'].filter(k => f[k]);
+  const name = { tongue: v => esc(tongue(v, x)), maslak: v => L.maslaks[v], subject: v => esc(x.subj[v][x.lang]), sec: v => L.sec[v], src: v => esc(x.site.sources[v] || v), century: v => L.cent(v) };
   const pages = Math.max(1, Math.ceil(r.length / x.per)), at = Math.min(f.page, pages), show = r.slice((at - 1) * x.per, at * x.per);
   const who = f.author && (r[0] || x.all.find(b => b.author && x.aid(b.author) === f.author));
   const name1 = who ? `<span lang="${script(author(who, x))}">${esc(author(who, x))}</span>` : L.author;
@@ -53,18 +58,18 @@ export function list(x, r) {
     : on.length || f.q ? `<h1 class="sr" tabindex="-1">${L.books[x.books]}</h1><div class="on">${on.map(k => `<button type="button" data-f="${k}" data-v="">${name[k](f[k])} ✕</button>`).join('')}${f.q ? `<button type="button" id="noq">"${esc(f.q)}" ✕</button>` : ''}<button type="button" id="clear">${L.clear}</button></div>`
     : at > 1 ? `<h1 class="sr" tabindex="-1">${L.books[x.books]}</h1>` : `<h1 class="sr" tabindex="-1">${esc(x.site.name[x.lang])}</h1><p class="intro">${L.intro(x.tabs.filter(e => e[1]).map(([k, n]) => [L.langs[k], num(n)]), num(x.tabs.reduce((s, e) => s + e[1], 0)))}${x.preview ? ` ${L.preview}` : ''}</p>
 ${Object.keys(L.sec).some(k => tally.sec[k]) ? `<h2>${L.special}</h2><div class="chips">${Object.entries(L.sec).filter(([k]) => tally.sec[k]).map(([k, l]) => `<button type="button" data-f="sec" data-v="${k}">${l} <span>${num(tally.sec[k])}</span></button>`).join('')}</div>` : ''}
-<h2>${L.famous}</h2><div class="chips">${(x.site.famous[x.books] || []).map(q => `<button type="button" data-q="${esc(q)}" lang="${script(q)}">${esc(q)}</button>`).join('')}</div>`;
+${x.site.famous[x.books] ? `<h2>${L.famous}</h2><div class="chips">${x.site.famous[x.books].map(q => `<button type="button" data-q="${esc(q)}" lang="${script(q)}">${esc(q)}</button>`).join('')}</div>` : x.books === 'xx' ? `<h2>${L.lang}</h2><div class="chips">${Object.keys(tally.tongue).sort((a, b) => tally.tongue[b] - tally.tongue[a]).map(k => `<button type="button" data-f="tongue" data-v="${esc(k)}">${esc(tongue(k, x))} <span>${num(tally.tongue[k])}</span></button>`).join('')}</div>` : ''}`;
   return `<p class="status" role="status">${L.count(num(r.length))}${x.note ? ` · ${x.note}` : ''}</p>${head}
 ${show.length ? grid(show, x) : `<div class="none"><h2>${L.none}</h2><p>${L.noneTip}</p></div>`}
 ${pages > 1 ? `<nav class="pager"><button type="button" class="btn" id="prev"${at === 1 ? ' disabled' : ''}>${L.prev}</button><span>${L.pageOf(num(at), num(pages))}</span><button type="button" class="btn" id="next"${at === pages ? ' disabled' : ''}>${L.next}</button></nav>` : ''}`;
 }
 
 export function book(b, x) {
-  const { L } = x, rel = x.all.filter(o => o.subject === b.subject && o.id !== b.id).slice(0, 6);
+  const { L } = x, rel = x.all.filter(o => o.subject === b.subject && o.tongue === b.tongue && o.id !== b.id).slice(0, 6);
   const vols = b.items.length > 1 ? b.items.map(r => [volume(r), r]).sort((p, q) => (p[0] ?? 1e9) - (q[0] ?? 1e9)).slice(0, 60) : [];
-  const info = [[L.author, by(b, x)], [L.lang, L.langs[b.lang]], b.century && [L.century, L.cent(b.century)], b.pages && [L.pagesL, num(b.pages)], b.year && [L.published, `<span lang="ur">${esc(b.year)}</span>`], b.n > 1 && [L.vols, num(b.n)], [L.source, esc(x.site.sources[b.src] || b.src)]].filter(Boolean);
+  const info = [[L.author, by(b, x)], [L.lang, b.lang === 'xx' ? esc(tongue(b.tongue, x)) : L.langs[b.lang]], b.century && [L.century, L.cent(b.century)], b.pages && [L.pagesL, num(b.pages)], b.year && [L.published, `<span lang="ur">${esc(b.year)}</span>`], b.n > 1 && [L.vols, num(b.n)], [L.source, esc(x.site.sources[b.src] || b.src)]].filter(Boolean);
   return `<p class="back"><a href="${x.href('browse')}">${L.back}</a></p>
-<article class="sheet"><div class="pic">${cover(b)}</div><div><h1 tabindex="-1">${t(title(b, x))}</h1>${b.alt && title(b, x) !== b.alt ? `<p class="alt"><span lang="${script(b.alt)}" dir="auto">${txt(b.alt)}</span></p>` : ''}<p class="tags">${tags(b, x)}</p>
+<article class="sheet"><div class="pic">${cover(b)}</div><div><h1 tabindex="-1">${tt(b, x)}</h1>${b.alt && title(b, x) !== b.alt ? `<p class="alt"><span lang="${script(b.alt)}" dir="auto">${txt(b.alt)}</span></p>` : ''}<p class="tags">${tags(b, x)}</p>
 <dl>${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <div class="acts">${out(b.read || b.page, L.read, 'btn solid')}${b.pdf && b.pdf !== b.read ? out(b.pdf, /archive\.org\/download\/[^/]+$/.test(b.pdf) ? L.files : L.pdf, 'btn') : ''}${saveBtn(b, x, 1)}${out(b.page, L.page, 'btn')}${out('https://wa.me/?text=' + encodeURIComponent(title(b, x) + '\n' + b.page), L.wa, 'btn')}</div></div></article>
 <div class="two">${vols.length ? `<section class="sheet"><h2>${L.vols}</h2><ul class="vols">${vols.map(([, r]) => { const u = links(r); return `<li>${t(r[1])}<span>${out(u.read || u.page, L.readS, 'btn')}</span></li>`; }).join('')}</ul></section>` : ''}

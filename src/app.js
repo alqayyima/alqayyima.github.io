@@ -3,9 +3,9 @@ import * as V from './view.js';
 import { fromFeed, fromOwn, order } from './rows.js';
 import { authorId, index, score, setup, words } from './search.js';
 
-const $ = s => document.querySelector(s), root = document.documentElement, start = location.pathname, LANGS = ['ur', 'ar', 'en', 'hi'];
+const $ = s => document.querySelector(s), root = document.documentElement, start = location.pathname, LANGS = ['ur', 'ar', 'en', 'hi', ...(document.documentElement.dataset.preview ? [] : ['xx'])];
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem('kk-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kk-' + k, JSON.stringify(v)); } catch {} } };
-const blank = () => ({ q: '', author: '', subject: '', maslak: '', sec: '', src: '', century: '', sort: x?.f?.sort || 'feat', page: 1 });
+const blank = () => ({ q: '', author: '', subject: '', maslak: '', tongue: '', sec: '', src: '', century: '', sort: x?.f?.sort || 'feat', page: 1 });
 const PAGES = root.dataset.pages === '1';                 // the built site has real /book/…/ pages for the library's own books
 let x, own = [], store = {}, meta = { authors: {}, languages: {} }, timer;
 
@@ -15,9 +15,9 @@ const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u
 async function feed(name) { const { local, remote } = x.site.feed; if (feed.base) return json(feed.base + name); try { const d = await json(local + name); feed.base = local; return d; } catch (e) { if (!remote) throw e; const d = await json(remote + name); feed.base = remote; return d; } }
 
 function put(lang, rows, sections) {
-  const books = order([...own.filter(b => b.lang === lang), ...fromFeed(rows, lang, meta.authors, sections, x.site.feed.hideMaslak)], x.site.featured);
-  const tally = { all: books.length, maslak: {}, subject: {}, sec: {}, src: {}, century: {} }, add = (k, v) => tally[k][v] = (tally[k][v] || 0) + 1;
-  for (const b of books) { if (!x.subj[b.subject]) b.subject = 'other'; add('maslak', b.maslak); add('subject', b.subject); add('src', b.src); if (b.century) add('century', b.century); b.sec.forEach(s => add('sec', s)); }
+  const books = order([...own.filter(b => b.lang === lang), ...fromFeed(rows, lang, meta.authors, sections, x.site.feed.hideMaslak, x.site.authorNames)], x.site.featured);
+  const tally = { all: books.length, maslak: {}, tongue: {}, subject: {}, sec: {}, src: {}, century: {} }, add = (k, v) => tally[k][v] = (tally[k][v] || 0) + 1;
+  for (const b of books) { if (!x.subj[b.subject]) b.subject = 'other'; add('maslak', b.maslak); add('subject', b.subject); add('src', b.src); if (b.tongue) add('tongue', b.tongue); if (b.century) add('century', b.century); b.sec.forEach(s => add('sec', s)); }
   store[lang] = { ...store[lang], books, tally, byId: new Map(books.map(b => [b.id, b])), sections };
 }
 async function open(lang) {
@@ -37,7 +37,7 @@ function warm(books, i = 0) { const end = Math.min(i + 400, books.length); for (
 
 function results() {
   const f = x.f, terms = words(f.q); let r = store[x.books].books;
-  for (const k of ['subject', 'maslak', 'src', 'century']) if (f[k]) r = r.filter(b => String(b[k]) === f[k]);
+  for (const k of ['subject', 'maslak', 'tongue', 'src', 'century']) if (f[k]) r = r.filter(b => String(b[k]) === f[k]);
   if (f.author) r = r.filter(b => b.author && authorId(b.author) === f.author);
   if (f.sec) r = r.filter(b => b.sec.includes(f.sec));
   if (terms.length) r = r.map(b => [score(b, terms), b]).filter(p => p[0]).sort((a, b) => b[0] - a[0] || a[1].rank - b[1].rank).map(p => p[1]);
@@ -48,12 +48,12 @@ function results() {
 function where() {
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch {}
   if (!h) return location.pathname === start ? [root.dataset.kind || 'home', root.dataset.id] : ['home'];
-  const a = h.match(/^author-(ur|ar|en|hi)-([a-z0-9]+)$/); if (a) return ['author', a[2], a[1]];
+  const a = h.match(/^author-(ur|ar|en|hi|xx)-([a-z0-9]+)$/); if (a) return ['author', a[2], a[1]];
   return h.startsWith('book-') ? ['book', h.slice(5)] : [h];
 }
 function draw(move) {
   const [kind, id, al] = where(), app = $('#app'), at = document.activeElement?.id, caret = at === 'q' ? $('#q').selectionStart : null, scroll = $('#side').scrollTop;
-  const pre = kind === 'book' && id.match(/^(ur|ar|en|hi)-/); let b, bl = x.books;
+  const pre = kind === 'book' && id.match(/^(ur|ar|en|hi|xx)-/); let b, bl = x.books;
   if (kind === 'book') { b = own.find(o => o.id === id); if (b) bl = b.lang; else if (pre) bl = pre[1]; }
   if (kind === 'author') bl = al;
   if (bl !== x.books) { x.books = bl; Object.assign(x.f, blank()); }
@@ -73,7 +73,7 @@ function draw(move) {
     if (kind === 'home' || kind === 'browse' || kind === 'author') { const r = results(); app.innerHTML = V.list(x, r); if (kind === 'author') name = r[0] ? V.author(r[0], x) : x.L.author; }
     else if (kind === 'book' && b) { app.innerHTML = V.book(b, x); name = V.title(b, x); }
     else if (kind === 'book' && pre && !s.full && !s.failed) app.innerHTML = `<p class="status" role="status">${x.L.loadingAll}</p>`;
-    else if (kind === 'saved') { x.saved.forEach(i => { const m = i.match(/^(ur|ar|en|hi)-/); if (m) open(m[1]); }); const find = i => own.find(o => o.id === i) || LANGS.map(l => store[l]?.byId.get(i)).find(Boolean); app.innerHTML = V.saved(x, x.saved.map(find).filter(Boolean)); name = x.L.saved; }
+    else if (kind === 'saved') { x.saved.forEach(i => { const m = i.match(/^(ur|ar|en|hi|xx)-/); if (m) open(m[1]); }); const find = i => own.find(o => o.id === i) || LANGS.map(l => store[l]?.byId.get(i)).find(Boolean); app.innerHTML = V.saved(x, x.saved.map(find).filter(Boolean)); name = x.L.saved; }
     else { app.innerHTML = V.lost(x); name = x.L.lost; }
     document.title = name ? `${name} | ${x.site.name[x.lang]}` : x.site.name[x.lang];
   }
