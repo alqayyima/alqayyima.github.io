@@ -31,8 +31,8 @@ node build.mjs
 ## لائیو کرنے سے پہلے
 
 1. `data/site.json` میں `url` ابھی https://alqayyima.github.io ہے۔ ڈومین بدلے تو اسے بھی بدلیں۔
-2. کسی مسلک کی کتب نہ دکھانی ہوں تو `feed.hideMaslak` میں لکھیں، مثلاً `["qadiani", "ghair_muslim"]`۔
-   ممکنہ قدریں: ahlesunnat, deobandi, ahlehadith, shia, qadiani, ghair_muslim, other, none
+2. کسی مسلک کی کتب نہ دکھانی ہوں تو `feed.hideMaslak` میں لکھیں۔ ایک زمرہ پہلے سے ہٹا ہوا ہے۔
+   ممکنہ قدریں: ahlesunnat, deobandi, ahlehadith, shia, ghair_muslim, other, none
 3. المکتبۃ الباسقۃ کے کوڈ اور ڈیٹا کے ساتھ کوئی لائسنس درج نہیں۔ ان سے تحریری اجازت لے لیں۔
 
 ## منہاج بکس کی کتاب شامل کرنا
@@ -65,6 +65,7 @@ gzip لازمی رکھیں، اردو فہرست تقریباً 20 MB کی ہے�
 - `minhaj.mjs`: منہاج بکس کی تمام کتب سائٹ میپ سے لانا؛ `data/books.csv` کی سطر کو ترجیح رہتی ہے
 - `data/readmaududi.json`: ریڈ مودودی کی 303 کتب، صرف نام اور لنک۔ ان کی شرائط کے مطابق سرورق، متن اور فائلیں شامل نہیں، نئی کتب ہاتھ سے بڑھائیں
 - `shia.mjs`: شیعہ بکس کی فہرست روزانہ لانا
+- `hide.mjs`: ہٹائی گئی کتب کی پہچان
 - `src/view.js`: تمام صفحات کا HTML
 - `src/app.js`: نیویگیشن، فلٹر، میری فہرست
 - `src/rows.js`: دونوں فہرستوں کو یکجا کرنا
