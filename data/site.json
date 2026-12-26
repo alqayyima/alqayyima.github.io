@@ -95,6 +95,11 @@
    "ar": "الشيخ حماد مصطفى المدني القادري",
    "en": "Shaykh Hammad Mustafa al-Madani al-Qadri",
    "page": "Shaykh-Hammad-Mustafa"
+  },
+  "mw": {
+   "ur": "ابو الاعلیٰ مودودی",
+   "ar": "أبو الأعلى المودودي",
+   "en": "Abul Ala Maududi"
   }
  },
  "subjects": [
@@ -275,7 +280,8 @@
   "scribd": "Scribd",
   "gdrive": "Google Drive (درسی کتب)",
   "islamtheworld": "Islam the World Religion",
-  "readmaududi": "Read Maududi"
+  "readmaududi": "Read Maududi",
+  "shiabooks": "شیعہ بکس"
  },
  "famous": {
   "ur": [
