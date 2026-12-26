@@ -42,12 +42,12 @@ const books = csv(rd('data/books.csv', 'utf8')).map((b, i) => {
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 
 const own = books.map(b => fromOwn(b, site)), load = f => JSON.parse(rd(`${feed}/${f}`, 'utf8')), have = existsSync(`${feed}/meta.json`), meta = have ? load('meta.json') : { authors: {}, languages: {} };
-const all = order([...own.filter(b => b.lang === 'ur'), ...(have ? fromFeed(load('books-ur.json'), 'ur', meta.authors, {}, site.feed.hideMaslak) : [])], site.featured);
-const tally = { all: all.length, maslak: {}, subject: {}, sec: {}, src: {}, century: {} };
+const all = order([...own.filter(b => b.lang === 'ur'), ...(have ? fromFeed(load('books-ur.json'), 'ur', meta.authors, {}, site.feed.hideMaslak, site.authorNames) : [])], site.featured);
+const tally = { all: all.length, maslak: {}, tongue: {}, subject: {}, sec: {}, src: {}, century: {} };
 for (const b of all) { for (const k of ['maslak', 'subject', 'src', 'century']) if (b[k]) tally[k][b[k]] = (tally[k][b[k]] || 0) + 1; b.sec.forEach(s => tally.sec[s] = (tally.sec[s] || 0) + 1); }
 setup(site.aliases, site.subjects, site.sameAuthor);
 const href = (k, b) => k === 'home' ? (preview ? '#home' : './') : k === 'author' ? `${preview ? '' : './'}#author-${b.lang}-${authorId(b.author)}` : k === 'book' ? (!preview && b.own ? `book/${b.id}/` : `${preview ? '' : './'}#book-${b.id}`) : `${preview ? '' : './'}#${k}`;
-const tabs = ['ur', 'ar', 'en', 'hi'].map(l => [l, l === 'ur' ? all.length : own.filter(b => b.lang === l).length + (meta.languages[l]?.group_count || (preview ? load(`books-${l}.json`).length : 0))]);
+const tabs = ['ur', 'ar', 'en', 'hi', 'xx'].map(l => [l, l === 'ur' ? all.length : own.filter(b => b.lang === l).length + (meta.languages[l]?.group_count || (preview && l !== 'xx' ? load(`books-${l}.json`).length : 0))]);
 const x = { site, subj, lang: 'ur', L: T.ur, href, aid: authorId, per: 24, books: 'ur', all, tally, tabs, saved: [], preview, updated: meta.updated, f: { q: '', page: 1, sort: 'feat' } };
 const tpl = rd('src/index.html', 'utf8'), fill = v => tpl.replace(/(href="style\.css|src="app\.js)/g, `$1${stamp()}`).replace(/\{\{(\w+)\}\}/g, (_, k) => v[k]);
 function stamp() { return ver; }

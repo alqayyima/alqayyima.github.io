@@ -1,9 +1,18 @@
-// node import.mjs : saves a copy of the full feed in data/feed/, so that the site no longer depends on the feed's own server.
+// node import.mjs : saves the full catalogue in data/feed/: the feed itself, and the Dawat-e-Islami books it lacks.
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { dawat, same } from './dawat.mjs';
 const { remote } = JSON.parse(readFileSync('data/site.json', 'utf8')).feed, dir = process.env.FEED_DIR || 'data/feed';
-const get = async n => { for (let i = 1; ; i++) try { const r = await fetch((process.env.FEED_URL || remote) + n); if (!r.ok) throw new Error(`${n}: HTTP ${r.status}`); const t = await r.text(); JSON.parse(t); return t; } catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 2000 * i)); } };
-const meta = await get('meta.json'), files = [['meta.json', meta]]; let n = 0;
-for (const l of Object.keys(JSON.parse(meta).languages)) for (const f of [`books-${l}.json`, `books-${l}-top.json`, `sections-${l}.json`]) { const t = await get(f); files.push([f, t]); if (f === `books-${l}.json`) { const c = JSON.parse(t).length; n += c; console.log(`${l}: ${c} records`); } }
+const get = async n => { for (let i = 1; ; i++) try { const r = await fetch((process.env.FEED_URL || remote) + n); if (!r.ok) throw new Error(`${n}: HTTP ${r.status}`); return await r.json(); } catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 2000 * i)); } };
+const meta = await get('meta.json'), files = { 'meta.json': meta }; let n = 0;
+for (const l of Object.keys(meta.languages)) for (const f of [`books-${l}.json`, `books-${l}-top.json`, `sections-${l}.json`]) files[f] = await get(f);
+const have = new Set(); for (const l of Object.keys(meta.languages)) for (const r of files[`books-${l}.json`]) if (r[9] === 'dawateislami') have.add(same(r[14]));
+try {
+  for (const [l, rows] of Object.entries(await dawat(have))) {
+    if (l === 'xx') { files['books-xx.json'] = rows; files['books-xx-top.json'] = rows.slice(0, 400); files['sections-xx.json'] = {}; meta.languages.xx = { group_count: rows.length }; }
+    else { files[`books-${l}.json`].push(...rows); meta.languages[l].group_count = (meta.languages[l].group_count || 0) + rows.length; }
+    console.log(`dawateislami ${l}: ${rows.length} added`);
+  }
+} catch (e) { console.log(`::warning::Dawat-e-Islami was left out this time: ${e.message}`); }
 mkdirSync(dir, { recursive: true });                        // written only once everything has arrived whole
-for (const [f, t] of files) writeFileSync(`${dir}/${f}`, t);
+for (const f in files) { writeFileSync(`${dir}/${f}`, JSON.stringify(files[f])); if (/^books-\w\w\.json$/.test(f)) n += files[f].length; }
 console.log(`saved ${n} records in ${dir}/`);
