@@ -314,7 +314,10 @@
  },
  "tongues": {
   "bl": {
-   "tag": "bal"
+   "tag": "bal",
+   "ur": "بلوچی",
+   "ar": "البلوشية",
+   "en": "Balochi"
   },
   "bn": {
    "tag": "bn",
