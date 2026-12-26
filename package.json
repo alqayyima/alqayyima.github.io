@@ -1,0 +1,1 @@
+{"name":"al-qadiriyya-digital-library","private":true,"type":"module","scripts":{"import":"node import.mjs","build":"node build.mjs","preview":"node build.mjs --preview"}}
