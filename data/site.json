@@ -274,7 +274,8 @@
   "rekhta": "ریختہ",
   "scribd": "Scribd",
   "gdrive": "Google Drive (درسی کتب)",
-  "islamtheworld": "Islam the World Religion"
+  "islamtheworld": "Islam the World Religion",
+  "readmaududi": "Read Maududi"
  },
  "famous": {
   "ur": [
@@ -338,6 +339,18 @@
   "hm": [
    "حماد مصطفیٰ المدنی",
    "hammad mustafa al madani"
+  ],
+  "mw": [
+   "ابو الاعلیٰ مودودی",
+   "ابو الاعلئ مودودی",
+   "الأعلى المودودي",
+   "حسن المودودي",
+   "ala maududi",
+   "aala maududi",
+   "ala mawdudi",
+   "al a la mawdudi",
+   "ala maudoodi",
+   "a la maududi"
   ]
  },
  "authorNames": {
