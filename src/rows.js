@@ -29,7 +29,7 @@ export function fromFeed(rows, lang, authors, sections, hidden = [], names = {})
   }
   return out;
 }
-export const fromOwn = (b, site) => ({ id: b.id, own: true, lang: b.lang, title: b.title_ur, alt: b.title_en, author: site.authors[b.author].ur, authorKey: b.author, died: '', subject: b.subject, tongue: '', maslak: 'ahlesunnat', century: b.author === 'mp' ? null : 15, n: 1, pop: 0, pages: b.pages, year: b.published, src: 'minhajbooks', sec: b.section ? [b.section] : [], items: [], toc: b.toc, roman: b.roman, page: b.source, read: b.read || b.pdf || b.source, pdf: b.pdf, cover: b.cover });
+export const fromOwn = (b, site) => ({ id: b.id, own: true, lang: b.lang, title: b.title_ur, alt: b.title_en, author: site.authors[b.author].ur, authorKey: b.author, died: '', subject: b.subject, tongue: b.tongue || '', maslak: 'ahlesunnat', century: !b.author || b.author === 'mp' ? null : 15, n: 1, pop: 0, pages: b.pages, year: b.published, src: 'minhajbooks', sec: b.section ? [b.section] : [], items: [], toc: b.toc, roman: b.roman, page: b.source, read: b.read || b.pdf, pdf: b.pdf, cover: b.cover });
 // Order of the front list: chosen books, then Ahl-e-Sunnat books by reads with the library's own books spread among them.
 export function order(books, featured) {
   const own = books.filter(b => b.own), rest = books.filter(b => !b.own).sort((a, b) => (a.maslak === 'ahlesunnat' ? 0 : 1) - (b.maslak === 'ahlesunnat' ? 0 : 1) || b.pop - a.pop);

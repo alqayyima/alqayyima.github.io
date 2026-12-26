@@ -5,7 +5,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 export const txt = s => esc(s).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
 export const num = n => Number(n || 0).toLocaleString('en-US');
 export const title = (b, x) => (b.lang !== 'xx' && x.lang !== 'ur' && b.alt && (b.own ? x.lang === 'en' : true)) ? b.alt : b.title;
-export const author = (b, x) => b.own ? x.site.authors[b.authorKey][x.lang] : b.author;
+export const author = (b, x) => b.own ? (x.site.authors[b.authorKey] || {})[x.lang] : b.author;
 export const cite = (b, x) => [author(b, x), title(b, x), b.year, b.page].filter(Boolean).join(x.L.sep);
 const script = s => /[\u0900-\u097f]/.test(s) ? 'hi' : /[\u0600-\u06ff]/.test(s) ? (/[ةيكىأإ]/.test(s) && !/[یکےٹڈڑگچپہں]/.test(s) ? 'ar' : 'ur') : 'en';
 const spoken = {};
@@ -23,7 +23,7 @@ const tags = (b, x) => `${b.tongue ? `<button type="button" class="tag" data-f="
 export const saveBtn = (b, x, big) => { const on = x.saved.includes(b.id), l = on ? x.L.unsave : x.L.save; return `<button type="button" class="${big ? 'btn save' : 'btn star'}" data-save="${b.id}" aria-pressed="${on}" aria-label="${l}" title="${l}">${star}${big ? l : ''}</button>`; };
 export const card = (b, x) => `<li class="card"><a class="pic" href="${x.href('book', b)}" tabindex="-1" aria-hidden="true">${cover(b)}${b.n > 1 ? `<span class="badge">${x.L.copies(num(b.n))}</span>` : b.pages ? `<span class="badge">${x.L.pages(num(b.pages))}</span>` : ''}</a>
 <h3><a href="${x.href('book', b)}">${tt(b, x)}</a></h3>${b.lang === 'xx' && b.alt ? `<p class="roman"><bdi lang="en">${esc(b.alt)}</bdi></p>` : ''}<p class="by">${by(b, x)}</p><p class="tags">${tags(b, x)}</p>
-<div class="acts">${out(b.read || b.page, x.L.readS, 'btn solid')}<a class="btn" href="${x.href('book', b)}">${x.L.details}</a>${saveBtn(b, x)}</div></li>`;
+<div class="acts">${b.read ? out(b.read, x.L.readS, 'btn solid') : out(b.page, x.L.pageS, 'btn solid')}<a class="btn" href="${x.href('book', b)}">${x.L.details}</a>${saveBtn(b, x)}</div></li>`;
 const grid = (bs, x) => `<ul class="grid">${bs.map(b => card(b, x)).join('')}</ul>`;
 
 export function side(x) {
@@ -71,7 +71,7 @@ export function book(b, x) {
   return `<p class="back"><a href="${x.href('browse')}">${L.back}</a></p>
 <article class="sheet"><div class="pic">${cover(b)}</div><div><h1 tabindex="-1">${tt(b, x)}</h1>${b.alt && title(b, x) !== b.alt ? `<p class="alt"><span lang="${script(b.alt)}" dir="auto">${txt(b.alt)}</span></p>` : ''}<p class="tags">${tags(b, x)}</p>
 <dl>${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-<div class="acts">${out(b.read || b.page, L.read, 'btn solid')}${b.pdf && b.pdf !== b.read ? out(b.pdf, /archive\.org\/download\/[^/]+$/.test(b.pdf) ? L.files : L.pdf, 'btn') : ''}${saveBtn(b, x, 1)}${out(b.page, L.page, 'btn')}${out('https://wa.me/?text=' + encodeURIComponent(title(b, x) + '\n' + b.page), L.wa, 'btn')}</div></div></article>
+<div class="acts">${out(b.read, L.read, 'btn solid')}${b.pdf && b.pdf !== b.read ? out(b.pdf, /archive\.org\/download\/[^/]+$/.test(b.pdf) ? L.files : L.pdf, 'btn') : ''}${saveBtn(b, x, 1)}${out(b.page, L.page, b.read ? 'btn' : 'btn solid')}${out('https://wa.me/?text=' + encodeURIComponent(title(b, x) + '\n' + b.page), L.wa, 'btn')}</div></div></article>
 <div class="two">${vols.length ? `<section class="sheet"><h2>${L.vols}</h2><ul class="vols">${vols.map(([, r]) => { const u = links(r); return `<li>${t(r[1])}<span>${out(u.read || u.page, L.readS, 'btn')}</span></li>`; }).join('')}</ul></section>` : ''}
 ${b.own ? `<section class="sheet"><h2>${L.toc}</h2>${b.toc.length ? `<ol class="toc" lang="ur" dir="rtl">${b.toc.map(c => `<li>${txt(c)}</li>`).join('')}</ol><p>${out(b.page, L.tocMore)}</p>` : `<p>${L.noToc} ${out(b.page, L.getAll)}</p>`}</section>` : ''}
 <section class="sheet"><h2>${L.cite}</h2><p id="cite">${txt(cite(b, x)).replace(esc(b.page), u => `<bdi dir="ltr">${u}</bdi>`)}</p><button type="button" class="btn solid" id="copy">${L.copyCite}</button></section></div>
