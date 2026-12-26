@@ -8,10 +8,22 @@ const roman = w => /^[a-z]+$/.test(w)
 export const words = s => urdu(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’'`]/g, ''))
   .split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).map(roman);
 
-let also = {}, names = {};
-export function setup(aliases, subjects) {
+let also = {}, names = {}, same = [];
+export function setup(aliases, subjects, sameAuthor = {}) {
+  same = Object.entries(sameAuthor).map(([id, v]) => [id, v.map(n => words(n).join(''))]); known.clear();
   also = Object.fromEntries(Object.entries(aliases).map(([k, v]) => [words(k)[0], words(v)[0]]));
   names = Object.fromEntries(subjects.map(s => [s.id, words(`${s.ur} ${s.ar} ${s.en}`).join(' ')]));
+}
+// One short id per author. Spellings that differ only in letter forms or spaces share it, and so do the names listed in sameAuthor.
+const known = new Map();
+export function authorId(name) {
+  let id = known.get(name);
+  if (!id) {
+    const k = words(name).join(''), own = same.find(([, v]) => v.some(n => k.includes(n)));
+    let h = 5381; for (let i = 0; i < k.length; i++) h = (h * 33 ^ k.charCodeAt(i)) >>> 0;
+    known.set(name, id = own ? own[0] : h.toString(36));
+  }
+  return id;
 }
 export function index(b) {
   b._t = ' ' + words([b.title, b.alt, b.roman, ...b.items.slice(0, 12).map(r => `${r[10] || ''} ${/^[\x20-\x7e]+$/.test(r[0]) ? r[0].replace(/([a-z])([A-Z])/g, '$1 $2') : ''}`)].join(' ')).join(' ') + ' ';
