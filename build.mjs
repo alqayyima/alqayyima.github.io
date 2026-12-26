@@ -4,6 +4,8 @@ import { readFileSync as rd, writeFileSync, mkdirSync, rmSync, cpSync, existsSyn
 import { T } from './src/i18n.js';
 import * as V from './src/view.js';
 import { fromOwn, fromFeed, order } from './src/rows.js';
+import { authorId, setup } from './src/search.js';
+import { createHash } from 'node:crypto';
 
 const preview = process.argv.includes('--preview'), out = preview ? 'preview' : 'dist', feed = preview ? 'sample' : 'data/feed';
 const site = JSON.parse(rd('data/site.json', 'utf8')), base = site.url.replace(/\/$/, '');
@@ -43,10 +45,12 @@ const own = books.map(b => fromOwn(b, site)), load = f => JSON.parse(rd(`${feed}
 const all = order([...own.filter(b => b.lang === 'ur'), ...(have ? fromFeed(load('books-ur.json'), 'ur', meta.authors, {}, site.feed.hideMaslak) : [])], site.featured);
 const tally = { all: all.length, maslak: {}, subject: {}, sec: {}, src: {}, century: {} };
 for (const b of all) { for (const k of ['maslak', 'subject', 'src', 'century']) if (b[k]) tally[k][b[k]] = (tally[k][b[k]] || 0) + 1; b.sec.forEach(s => tally.sec[s] = (tally.sec[s] || 0) + 1); }
-const href = (k, b) => k === 'home' ? (preview ? '#home' : './') : k === 'book' ? (!preview && b.own ? `book/${b.id}/` : `${preview ? '' : './'}#book-${b.id}`) : `${preview ? '' : './'}#${k}`;
+setup(site.aliases, site.subjects, site.sameAuthor);
+const href = (k, b) => k === 'home' ? (preview ? '#home' : './') : k === 'author' ? `${preview ? '' : './'}#author-${b.lang}-${authorId(b.author)}` : k === 'book' ? (!preview && b.own ? `book/${b.id}/` : `${preview ? '' : './'}#book-${b.id}`) : `${preview ? '' : './'}#${k}`;
 const tabs = ['ur', 'ar', 'en', 'hi'].map(l => [l, l === 'ur' ? all.length : own.filter(b => b.lang === l).length + (meta.languages[l]?.group_count || (preview ? load(`books-${l}.json`).length : 0))]);
-const x = { site, subj, lang: 'ur', L: T.ur, href, per: 24, books: 'ur', all, tally, tabs, saved: [], preview, updated: meta.updated, f: { q: '', page: 1, sort: 'feat' } };
-const tpl = rd('src/index.html', 'utf8'), fill = v => tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => v[k]);
+const x = { site, subj, lang: 'ur', L: T.ur, href, aid: authorId, per: 24, books: 'ur', all, tally, tabs, saved: [], preview, updated: meta.updated, f: { q: '', page: 1, sort: 'feat' } };
+const tpl = rd('src/index.html', 'utf8'), fill = v => tpl.replace(/(href="style\.css|src="app\.js)/g, `$1${stamp()}`).replace(/\{\{(\w+)\}\}/g, (_, k) => v[k]);
+function stamp() { return ver; }
 const put = (p, s) => { mkdirSync(`${out}/${p}`.replace(/\/[^/]*$/, ''), { recursive: true }); writeFileSync(`${out}/${p}`, s); };
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
 const parts = () => ({ mark: V.mark, brand: V.esc(site.name.ur), side: V.side(x), bar: V.bar(x), footer: V.footer(x), dock: V.dock(x) });
@@ -58,12 +62,15 @@ function page(path, { title, desc, app, kind = 'home', id = '', data, img }) {
   put(`${path}index.html`, fill({ ...parts(), attrs: preview ? ' data-preview="1"' : ` data-pages="1" data-kind="${kind}" data-id="${id}"`, title: e(title), head, app }));
 }
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
-for (const f of ['app.js', 'view.js', 'i18n.js', 'search.js', 'rows.js']) cpSync(`src/${f}`, `${out}/${f}`);
+// Addresses carry a version, so that a visitor never gets a new page with old scripts from the browser's cache.
+const code = ['app.js', 'view.js', 'i18n.js', 'search.js', 'rows.js'], css = rd('src/style.css', 'utf8');
+const ver = preview ? '' : '?v=' + createHash('sha1').update(code.map(f => rd(`src/${f}`, 'utf8')).join('') + css + JSON.stringify([site, books])).digest('hex').slice(0, 8);
+for (const f of code) writeFileSync(`${out}/${f}`, rd(`src/${f}`, 'utf8').replace(/(from '\.\/\w+\.js|json\('catalog\.json)'/g, `$1${ver}'`));
 const font = 'fonts/jameel-noori-nastaleeq.woff2', pieces = [0, 1].map(i => `${font}.part${i}`), ship = !preview && pieces.every(existsSync);
 if (ship) { mkdirSync(`${out}/fonts`); writeFileSync(`${out}/${font}`, Buffer.concat(pieces.map(f => rd(f)))); }   // kept in two pieces: GitHub's web upload prefers small files
 if (have) cpSync(feed, `${out}/data`, { recursive: true });
 if (preview) put('covers.json', JSON.stringify(Object.fromEntries(readdirSync('covers').map(f => [`covers/${f}`, rd(`covers/${f}`, 'base64')]))));   // the preview is one small bundle
-put('style.css', rd('src/style.css', 'utf8').replace('/*FONT*/', ship ? `,url(${font}) format("woff2")` : ''));
+put('style.css', css.replace('/*FONT*/', ship ? `,url(${font}) format("woff2")` : ''));
 put('catalog.json', JSON.stringify({ site, books }));
 
 const name = site.name.ur;
