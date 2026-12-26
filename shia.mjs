@@ -2,7 +2,7 @@
 // Every book opens on its own page there. The last good answer is kept in .cache/, so a day without an answer removes no books.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const SITE = process.env.SHIA_URL || 'https://shiabooks.in', CACHE = '.cache/shiabooks.json';
-const UA = 'Mozilla/5.0 (compatible; MaktabatAlMinhaj/1.0; +https://alqayyima.github.io/)';
+const UA = 'Mozilla/5.0 (compatible; AlMaktabaAlQayyima/1.0; +https://alqayyima.github.io/)';
 const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/اؔ/g, 'آ').replace(/\s+/g, ' ').trim();
 // Books whose author the site names only in the blurb or title, and books by authors of another school than the site's own.
 const BY = { 9922: 'عبدالکریم مشتاق', 9917: 'عبدالکریم مشتاق', 9911: 'عبدالکریم مشتاق', 9702: 'عبدالکریم مشتاق', 9729: 'مولانا اسمعیل', 9591: 'ابراہیم کلباسی نجفی', 9574: 'محمد علی سید', 9566: 'محمد علی سید', 9560: 'محمد علی سید', 9735: 'ابو الاعلیٰ مودودی', 9609: 'شیخ الاسلام ڈاکٹر محمد طاہرالقادری', 9469: 'ابن سعد', 9474: 'ابن سعد', 9480: 'ابن سعد', 9485: 'ابن سعد', 9451: 'علامہ دربندی' };
