@@ -2,7 +2,7 @@
 // returns the ones the feed lacks. Pages already read are kept in .cache/, so a daily run asks only for new or changed ones.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const SITE = process.env.DAWAT_URL || 'https://www.dawateislami.net', CACHE = '.cache/dawateislami.json', KNOWN = { ur: 'ur', ar: 'ar', en: 'en', hi: 'hi' };
-const UA = 'Mozilla/5.0 (compatible; AlMaktabaAlQayyima/1.0; +https://alqayyima.github.io/)';
+const UA = 'Mozilla/5.0 (compatible; MaktabatAlMinhaj/1.0; +https://alqayyima.github.io/)';
 const SUBJECT = [[/hadees/i, 'hadith'], [/quran|tafseer/i, 'quran'], [/fiqh/i, 'fiqh'], [/aqaid/i, 'aqaid'], [/seerat/i, 'seerah'], [/auraad|wazaif/i, 'azkar'], [/naat/i, 'naat'], [/tasawwuf|akhlaaq|sila rehmi/i, 'tasawwuf'], [/karamaat|hikayaat/i, 'tarajim']];
 const plain = s => String(s || '').replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 export const same = u => { try { return decodeURIComponent(u).replace(/\/$/, ''); } catch { return u; } };

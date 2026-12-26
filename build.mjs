@@ -64,13 +64,13 @@ const tpl = rd('src/index.html', 'utf8'), fill = v => tpl.replace(/(href="style\
 function stamp() { return ver; }
 const put = (p, s) => { mkdirSync(`${out}/${p}`.replace(/\/[^/]*$/, ''), { recursive: true }); writeFileSync(`${out}/${p}`, s); };
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
-const parts = () => ({ mark: V.mark, brand: V.esc(site.name.ur), side: V.side(x), bar: V.bar(x), footer: V.footer(x), dock: V.dock(x) });
+const parts = () => ({ headbar: V.head(x), tabs: V.tabs(x), side: V.side(x), bar: V.bar(x), footer: V.footer(x), dock: V.dock(x) });
 function page(path, { title, desc, app, kind = 'home', id = '', data, img }) {
   const up = '../'.repeat(path.split('/').length - 1) || './', url = `${base}/${path}`, e = V.esc;
   const head = preview
-    ? `<meta name="claude:search" content="An Urdu, Arabic, English and Hindi catalogue of Islamic books. A green sidebar filters by language, school of thought, subject and source; cards show each cover, title, author and tags with read, details and save buttons. Also called an online kutub khana or digital library.">`
-    : `<base href="${up}"><meta name="description" content="${e(desc)}"><link rel="canonical" href="${e(url)}"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${e(url)}">${img ? `<meta property="og:image" content="${e(img)}">` : ''}<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f3d2e">${data ? ld(data) : ''}`;
-  put(`${path}index.html`, fill({ ...parts(), attrs: preview ? ' data-preview="1"' : ` data-pages="1" data-kind="${kind}" data-id="${id}"`, title: e(title), head, app }));
+    ? `<meta name="claude:search" content="An Urdu, Arabic, English and Hindi catalogue of Islamic books. Tabs switch the language and a row of menus filters by subject, school of thought and source; cards show each cover, title, author and tags with read, details and save buttons. Also called an online kutub khana or digital library.">`
+    : `<base href="${up}"><meta name="description" content="${e(desc)}"><link rel="canonical" href="${e(url)}"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${e(url)}">${img ? `<meta property="og:image" content="${e(img)}">` : ''}<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#12356f">${data ? ld(data) : ''}`;
+  put(`${path}index.html`, fill({ ...parts(), top: kind === 'home' ? 'home' : '', attrs: preview ? ' data-preview="1"' : ` data-pages="1" data-kind="${kind}" data-id="${id}"`, title: e(title), head, app }));
 }
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
 // Addresses carry a version, so that a visitor never gets a new page with old scripts from the browser's cache.
@@ -93,11 +93,11 @@ if (!preview) {
       desc: [b.title, b.author, subj[b.subject].ur, b.pages && T.ur.pages(b.pages), b.alt].filter(Boolean).join('، '),
       data: { '@type': 'Book', name: b.title, alternateName: b.alt, url, sameAs: b.page, inLanguage: b.lang === 'xx' ? (site.tongues[b.tongue] || {}).tag || 'und' : b.lang, about: subj[b.subject].en, ...(b.author && { author: { '@type': k.author === 'mp' ? 'Organization' : 'Person', name: b.author, alternateName: site.authors[k.author].en } }), ...(b.pages && { numberOfPages: b.pages }), ...(b.cover && { image: b.cover }), ...(/\d{4}/.test(b.year) && { datePublished: b.year.match(/\d{4}/)[0] }) } });
   }
-  put('404.html', fill({ ...parts(), title: T.ur.lost, head: '<base href="/"><meta name="robots" content="noindex">', app: V.lost(x), attrs: ' data-pages="1" data-kind="lost"' }));
+  put('404.html', fill({ ...parts(), top: '', title: T.ur.lost, head: '<base href="/"><meta name="robots" content="noindex">', app: V.lost(x), attrs: ' data-pages="1" data-kind="lost"' }));
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...own.map(b => `book/${b.id}/`)].map(p => `<url><loc>${base}/${p}</loc></url>`).join('\n')}\n</urlset>\n`);
   put('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
-  put('icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" color="#d9b45a"><circle cx="24" cy="24" r="24" fill="#0f3d2e"/>${V.mark.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`);
-  put('manifest.webmanifest', JSON.stringify({ name, short_name: name, lang: 'ur', dir: 'rtl', start_url: './', display: 'standalone', background_color: '#f6f0e2', theme_color: '#0f3d2e', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));
+  put('icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" color="#e8ad2f"><circle cx="24" cy="24" r="24" fill="#12356f"/>${V.mark.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`);
+  put('manifest.webmanifest', JSON.stringify({ name, short_name: name, lang: 'ur', dir: 'rtl', start_url: './', display: 'standalone', background_color: '#eaf0f5', theme_color: '#12356f', icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));
   put('sw.js', `// Network first; the last seen copy is used only when offline.
 const C='kk-2';self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
