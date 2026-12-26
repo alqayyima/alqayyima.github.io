@@ -1,7 +1,9 @@
-// node import.mjs : saves the full catalogue in data/feed/: the feed itself, and the Dawat-e-Islami books it lacks.
+// node import.mjs : saves the full catalogue in data/feed/: the feed itself and the Dawat-e-Islami books it lacks. Also reads Minhaj Books.
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dawat, same } from './dawat.mjs';
-const { remote } = JSON.parse(readFileSync('data/site.json', 'utf8')).feed, dir = process.env.FEED_DIR || 'data/feed';
+import { minhaj } from './minhaj.mjs';
+const site = JSON.parse(readFileSync('data/site.json', 'utf8')), { remote } = site.feed, dir = process.env.FEED_DIR || 'data/feed';
+try { await minhaj(site); } catch (e) { console.log(`::warning::Minhaj Books could not be read this time, only data/books.csv is used: ${e.message}`); }
 const get = async n => { for (let i = 1; ; i++) try { const r = await fetch((process.env.FEED_URL || remote) + n); if (!r.ok) throw new Error(`${n}: HTTP ${r.status}`); return await r.json(); } catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 2000 * i)); } };
 const meta = await get('meta.json'), files = { 'meta.json': meta }; let n = 0;
 for (const l of Object.keys(meta.languages)) for (const f of [`books-${l}.json`, `books-${l}-top.json`, `sections-${l}.json`]) files[f] = await get(f);

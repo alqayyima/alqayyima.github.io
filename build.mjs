@@ -40,6 +40,16 @@ const books = csv(rd('data/books.csv', 'utf8')).map((b, i) => {
   return { ...b, cover: preview && existsSync(local) ? local : b.cover, pages: +b.pages || 0, toc: b.toc ? b.toc.split(' | ') : [], roman: `${b.id} ${(b.pdf || '').split('/').slice(-2, -1)}`.replace(/[-_]/g, ' ') };
 });
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
+// The rest of Minhaj Books, as minhaj.mjs found it. A book already in books.csv keeps its hand-checked row.
+if (!preview && existsSync('data/minhaj.json')) {
+  const number = b => (b.cover.match(/_(\d+)\.\w+$/) || [])[1], mine = new Set(books.map(number)), ids = new Set([...seen].map(s => s.toLowerCase()));
+  for (const r of JSON.parse(rd('data/minhaj.json', 'utf8'))) {
+    if (mine.has(String(r.number)) || seen.has(r.id)) continue;
+    const id = ids.has(r.id.toLowerCase()) || !r.id ? `${r.id}-${r.number}` : r.id; ids.add(id.toLowerCase());
+    site.authors[r.author] ||= { ur: r.author_ur, ar: r.author_ur, en: r.author_en };
+    books.push({ id, subject: subj[r.subject] ? r.subject : 'other', title_ur: r.title_ur, title_en: r.title_en, author: r.author, lang: r.lang, tongue: r.tongue, pages: +r.pages || 0, published: r.published, cover: r.cover, pdf: r.pdf, read: r.read, source: r.source, section: r.section, toc: r.toc ? r.toc.split(' | ') : [], roman: `${id} ${r.sub_ur} ${r.sub_en}`.replace(/[-_]/g, ' ') });
+  }
+}
 
 const own = books.map(b => fromOwn(b, site)), load = f => JSON.parse(rd(`${feed}/${f}`, 'utf8')), have = existsSync(`${feed}/meta.json`), meta = have ? load('meta.json') : { authors: {}, languages: {} };
 const all = order([...own.filter(b => b.lang === 'ur'), ...(have ? fromFeed(load('books-ur.json'), 'ur', meta.authors, {}, site.feed.hideMaslak, site.authorNames) : [])], site.featured);
@@ -80,7 +90,7 @@ if (!preview) {
     const k = books.find(o => o.id === b.id), url = `${base}/book/${b.id}/`; x.route = 'book';
     page(`book/${b.id}/`, { kind: 'book', id: b.id, title: `${b.title} | ${name}`, img: b.cover, app: V.book(b, x),
       desc: [b.title, b.author, subj[b.subject].ur, b.pages && T.ur.pages(b.pages), b.alt].filter(Boolean).join('، '),
-      data: { '@type': 'Book', name: b.title, alternateName: b.alt, url, sameAs: b.page, inLanguage: b.lang, about: subj[b.subject].en, author: { '@type': k.author === 'mp' ? 'Organization' : 'Person', name: b.author, alternateName: site.authors[k.author].en }, ...(b.pages && { numberOfPages: b.pages }), ...(b.cover && { image: b.cover }), ...(/\d{4}/.test(b.year) && { datePublished: b.year.match(/\d{4}/)[0] }) } });
+      data: { '@type': 'Book', name: b.title, alternateName: b.alt, url, sameAs: b.page, inLanguage: b.lang === 'xx' ? (site.tongues[b.tongue] || {}).tag || 'und' : b.lang, about: subj[b.subject].en, ...(b.author && { author: { '@type': k.author === 'mp' ? 'Organization' : 'Person', name: b.author, alternateName: site.authors[k.author].en } }), ...(b.pages && { numberOfPages: b.pages }), ...(b.cover && { image: b.cover }), ...(/\d{4}/.test(b.year) && { datePublished: b.year.match(/\d{4}/)[0] }) } });
   }
   put('404.html', fill({ ...parts(), title: T.ur.lost, head: '<base href="/"><meta name="robots" content="noindex">', app: V.lost(x), attrs: ' data-pages="1" data-kind="lost"' }));
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...own.map(b => `book/${b.id}/`)].map(p => `<url><loc>${base}/${p}</loc></url>`).join('\n')}\n</urlset>\n`);
