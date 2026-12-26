@@ -22,33 +22,31 @@ const by = (b, x) => { const a = author(b, x); const n = `<span lang="${script(a
 const tags = (b, x) => `${x.books === 'all' && !b.tongue ? `<span class="tag">${x.L.langs[b.lang]}</span>` : ''}${b.tongue ? `<button type="button" class="tag" data-f="tongue" data-v="${esc(b.tongue)}">${esc(tongue(b.tongue, x))}</button>` : ''}<button type="button" class="tag" data-f="subject" data-v="${b.subject}">${esc((x.subj[b.subject] || x.subj.other)[x.lang])}</button>${b.maslak !== 'none' ? `<button type="button" class="tag gold" data-f="maslak" data-v="${b.maslak}">${x.L.maslaks[b.maslak] || esc(b.maslak)}</button>` : ''}`;
 export const saveBtn = (b, x, big) => { const on = x.saved.includes(b.id), l = on ? x.L.unsave : x.L.save; return `<button type="button" class="${big ? 'btn save' : 'btn star'}" data-save="${b.id}" aria-pressed="${on}" aria-label="${l}" title="${l}">${star}${big ? l : ''}</button>`; };
 export const card = (b, x) => `<li class="card"><a class="pic" href="${x.href('book', b)}" tabindex="-1" aria-hidden="true">${cover(b)}${b.n > 1 ? `<span class="badge">${x.L.copies(num(b.n))}</span>` : b.pages ? `<span class="badge">${x.L.pages(num(b.pages))}</span>` : ''}</a>
-<div class="info"><h3><a href="${x.href('book', b)}">${tt(b, x)}</a></h3>${b.lang === 'xx' && b.alt ? `<p class="roman"><bdi lang="en">${esc(b.alt)}</bdi></p>` : ''}<p class="by">${by(b, x)}</p><p class="tags">${tags(b, x)}</p>
-<div class="acts">${b.read ? out(b.read, x.L.readS, 'btn solid') : out(b.page, x.L.pageS, 'btn solid')}<a class="btn" href="${x.href('book', b)}">${x.L.details}</a>${saveBtn(b, x)}</div></div></li>`;
+<h3><a href="${x.href('book', b)}">${tt(b, x)}</a></h3>${b.lang === 'xx' && b.alt ? `<p class="roman"><bdi lang="en">${esc(b.alt)}</bdi></p>` : ''}<p class="by">${by(b, x)}</p><p class="tags">${tags(b, x)}</p>
+<div class="acts">${b.read ? out(b.read, x.L.readS, 'btn solid') : out(b.page, x.L.pageS, 'btn solid')}<a class="btn" href="${x.href('book', b)}">${x.L.details}</a>${saveBtn(b, x)}</div></li>`;
 const grid = (bs, x) => `<ul class="grid">${bs.map(b => card(b, x)).join('')}</ul>`;
 
 export function side(x) {
   const { L, f, tally } = x;
   const row = (attr, label, n, on) => `<li><button type="button" ${attr} aria-pressed="${on}"><span>${label}</span><span class="n">${num(n)}</span></button></li>`;
-  const list = (key, items) => `<ul>${row(`id="f-${key}-any" data-f="${key}" data-v=""`, L.any, tally.all, !f[key])}${items.filter(([k, , n]) => n || f[key] === String(k)).map(([k, l, n]) => row(`id="f-${key}-${k}" data-f="${key}" data-v="${esc(k)}"`, l, n, f[key] === String(k))).join('')}</ul>`;
+  const list = (key, head, items) => `<h2>${head}</h2><ul>${row(`id="f-${key}-any" data-f="${key}" data-v=""`, L.any, tally.all, !f[key])}${items.filter(([k, , n]) => n || f[key] === String(k)).map(([k, l, n]) => row(`id="f-${key}-${k}" data-f="${key}" data-v="${esc(k)}"`, l, n, f[key] === String(k))).join('')}</ul>`;
   const from = (key, map) => Object.entries(map).map(([k, l]) => [k, esc(l), tally[key][k]]);
   const secs = from('sec', L.sec).filter(e => e[2]);
-  const menu = (key, head, body, picked) => `<details name="flt"><summary id="s-${key}"${picked ? ' class="set"' : ''}><span>${head}</span>${picked ? `<b>${picked}</b>` : ''}</summary>${body}</details>`;
-  const pick = (key, head, items) => menu(key, head, list(key, items), (items.find(([k]) => f[key] === String(k)) || [])[1]);
-  return `<div class="grab"><b>${L.menu}</b><button type="button" class="shut" id="shut" aria-label="${L.close}">✕</button></div>
-${x.books === 'xx' ? pick('tongue', L.lang, Object.keys(tally.tongue).sort((a, b) => tally.tongue[b] - tally.tongue[a]).map(k => [k, esc(tongue(k, x)), tally.tongue[k]])) : ''}
-${pick('subject', L.subject, x.site.subjects.map(s => [s.id, esc(s[x.lang]), tally.subject[s.id]]))}
-${pick('maslak', L.maslak, from('maslak', L.maslaks))}
-${pick('src', L.source, from('src', x.site.sources))}
-${pick('century', L.century, Object.keys(tally.century).map(Number).sort((a, b) => a - b).map(c => [c, L.cent(c), tally.century[c]]))}
-${secs.length ? pick('sec', L.special, secs) : ''}
-<label class="sort"><span>${L.sort}</span><select id="sort">${Object.entries(L.sorts).map(([k, l]) => `<option value="${k}"${f.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  return `<button type="button" class="shut" id="shut" aria-label="${L.close}">✕</button>
+<a class="brand" href="${x.href('home')}"><span class="seal">${mark}</span><span><b>${esc(x.site.name[x.lang])}</b><small>${L.sub}</small></span></a>
+<div class="langs">${[['ur', 'اردو'], ['ar', 'العربية'], ['en', 'English']].map(([k, n]) => `<button type="button" id="lang-${k}" data-ui="${k}" lang="${k}" aria-pressed="${k === x.lang}">${n}</button>`).join('')}</div>
+<button type="button" class="theme" id="theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+<ul>${x.tabs.filter(([k, n]) => k !== 'xx' || n || x.books === 'xx').map(([k, n]) => row(`id="tab-${k}" data-books="${k}"`, L.books[k], n, k === x.books && x.route !== 'saved')).join('')}
+<li><a href="${x.href('saved')}"${x.route === 'saved' ? ' aria-current="page"' : ''}><span>★ ${L.saved}</span><span class="n">${num(x.saved.length)}</span></a></li></ul>
+${x.books === 'xx' ? list('tongue', L.lang, Object.keys(tally.tongue).sort((a, b) => tally.tongue[b] - tally.tongue[a]).map(k => [k, esc(tongue(k, x)), tally.tongue[k]])) : ''}
+${list('maslak', L.maslak, from('maslak', L.maslaks))}
+${list('subject', L.subject, x.site.subjects.map(s => [s.id, esc(s[x.lang]), tally.subject[s.id]]))}
+${secs.length ? `<h2>${L.special}</h2><ul>${secs.map(([k, l, n]) => row(`id="f-sec-${k}" data-f="sec" data-v="${k}"`, l, n, f.sec === k)).join('')}</ul>` : ''}
+${list('src', L.source, from('src', x.site.sources))}
+<details${f.century ? ' open' : ''}><summary>${L.century}</summary>${list('century', '', Object.keys(tally.century).map(Number).sort((a, b) => a - b).map(c => [c, L.cent(c), tally.century[c]])).replace('<h2></h2>', '')}</details>`;
 }
-export const head = x => `<a class="brand" href="${x.href('home')}"><span class="seal">${mark}</span><span><b>${esc(x.site.name[x.lang])}</b><small>${x.L.sub}</small></span></a>
-<div class="tools"><div class="langs">${[['ur', 'اردو'], ['ar', 'العربية'], ['en', 'English']].map(([k, n]) => `<button type="button" id="lang-${k}" data-ui="${k}" lang="${k}" aria-pressed="${k === x.lang}">${n}</button>`).join('')}</div>
-<a class="mine" href="${x.href('saved')}"${x.route === 'saved' ? ' aria-current="page"' : ''}>${x.L.saved} <span>${num(x.saved.length)}</span></a>
-<button type="button" class="theme" id="theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>`;
-export const tabs = x => x.tabs.filter(([k, n]) => k !== 'xx' || n || x.books === 'xx').map(([k, n]) => `<button type="button" id="tab-${k}" data-books="${k}" aria-pressed="${k === x.books && x.route !== 'saved'}">${x.L.books[k]} <span>${num(n)}</span></button>`).join('');
-export const bar = x => `<form role="search" id="find"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM16 16l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" aria-label="${x.L.phs}" placeholder="${x.L.phs}" value="${esc(x.f.q)}"></form><button type="button" class="btn menu" id="menu" aria-controls="side">${x.L.menu}</button>`;
+export const bar = x => `<button type="button" class="btn menu" id="menu" aria-controls="side">${x.L.menu}</button><form role="search" id="find"><input id="q" type="search" autocomplete="off" aria-label="${x.L.phs}" placeholder="${x.L.phs}" value="${esc(x.f.q)}"></form>
+<label class="sort"><span>${x.L.sort}</span><select id="sort">${Object.entries(x.L.sorts).map(([k, l]) => `<option value="${k}"${x.f.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
 
 const famous = x => { const f = x.site.famous; return x.books === 'all' ? [...f.ur.slice(0, 6), ...f.ar.slice(0, 4), ...f.en.slice(1, 3), ...f.hi.slice(0, 1)] : f[x.books]; };
 export function list(x, r) {
@@ -60,6 +58,7 @@ export function list(x, r) {
   const head = f.author ? `<h1 class="who" tabindex="-1">${name1}</h1><p class="status">${L.allBy}${who?.died ? ` · ${L.died(who.died)}` : ''}</p><div class="on">${on.map(k => `<button type="button" data-f="${k}" data-v="">${name[k](f[k])} ✕</button>`).join('')}${f.q ? `<button type="button" id="noq">"${esc(f.q)}" ✕</button>` : ''}<button type="button" id="clear">${L.clear}</button></div>`
     : on.length || f.q ? `<h1 class="sr" tabindex="-1">${L.books[x.books]}</h1><div class="on">${on.map(k => `<button type="button" data-f="${k}" data-v="">${name[k](f[k])} ✕</button>`).join('')}${f.q ? `<button type="button" id="noq">"${esc(f.q)}" ✕</button>` : ''}<button type="button" id="clear">${L.clear}</button></div>`
     : at > 1 ? `<h1 class="sr" tabindex="-1">${L.books[x.books]}</h1>` : `<h1 class="sr" tabindex="-1">${esc(x.site.name[x.lang])}</h1><p class="intro">${L.intro(x.tabs.filter(e => e[1] && e[0] !== 'all').map(([k, n]) => [L.langs[k], num(n)]), num(x.tabs[0][1]))}${x.preview ? ` ${L.preview}` : ''}</p>
+${Object.keys(L.sec).some(k => tally.sec[k]) ? `<h2>${L.special}</h2><div class="chips">${Object.entries(L.sec).filter(([k]) => tally.sec[k]).map(([k, l]) => `<button type="button" data-f="sec" data-v="${k}">${l} <span>${num(tally.sec[k])}</span></button>`).join('')}</div>` : ''}
 ${famous(x) ? `<h2>${L.famous}</h2><div class="chips">${famous(x).map(q => `<button type="button" data-q="${esc(q)}" lang="${script(q)}">${esc(q)}</button>`).join('')}</div>` : x.books === 'xx' ? `<h2>${L.lang}</h2><div class="chips">${Object.keys(tally.tongue).sort((a, b) => tally.tongue[b] - tally.tongue[a]).map(k => `<button type="button" data-f="tongue" data-v="${esc(k)}">${esc(tongue(k, x))} <span>${num(tally.tongue[k])}</span></button>`).join('')}</div>` : ''}`;
   return `<p class="status" role="status">${L.count(num(r.length))}${x.note ? ` · ${x.note}` : ''}</p>${head}
 ${show.length ? grid(show, x) : `<div class="none"><h2>${L.none}</h2><p>${L.noneTip}</p></div>`}
