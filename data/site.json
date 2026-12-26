@@ -301,5 +301,163 @@
    "فرید الدین قادری",
    "farid ud din qadri"
   ]
+ },
+ "authorNames": {
+  "Al Madina-tul-Ilmiyah": "المدینۃ العلمیہ",
+  "Ameer-e-Ahl-e-Sunnat": "امیرِ اہلسنت محمد الیاس عطار قادری",
+  "Mufti Muhammad Qasim Attari": "مفتی محمد قاسم عطاری",
+  "Majlis-e-Ifta": "مجلسِ افتاء",
+  "Markazi Majlis-e-Shoora": "مرکزی مجلسِ شوریٰ",
+  "Majlis Madrasa Almadinah": "مجلس مدرسۃ المدینہ",
+  "Imam Fakhar ud Din Razi": "امام فخر الدین رازی",
+  "Others": ""
+ },
+ "tongues": {
+  "bl": {
+   "tag": "bal"
+  },
+  "bn": {
+   "tag": "bn",
+   "ur": "بنگالی"
+  },
+  "da": {
+   "tag": "da"
+  },
+  "de": {
+   "tag": "de"
+  },
+  "es": {
+   "tag": "es"
+  },
+  "fa": {
+   "tag": "fa"
+  },
+  "fr": {
+   "tag": "fr"
+  },
+  "gr": {
+   "tag": "el"
+  },
+  "gu": {
+   "tag": "gu"
+  },
+  "gb": {
+   "tag": "gu",
+   "ur": "گجراتی بھاشا",
+   "ar": "الغوجاراتية (بهاشا)",
+   "en": "Gujarati Bhasha"
+  },
+  "cr": {
+   "tag": "ht",
+   "ur": "ہیٹی کریول"
+  },
+  "id": {
+   "tag": "id",
+   "ur": "انڈونیشیائی"
+  },
+  "it": {
+   "tag": "it"
+  },
+  "et": {
+   "tag": "et",
+   "ur": "اسٹونیائی"
+  },
+  "kr": {
+   "tag": "ko"
+  },
+  "kn": {
+   "tag": "kn",
+   "ur": "کنڑ"
+  },
+  "ld": {
+   "tag": "lg",
+   "ur": "لوگنڈا",
+   "ar": "اللوغندا",
+   "en": "Luganda"
+  },
+  "my": {
+   "tag": "ms",
+   "ur": "ملائی"
+  },
+  "nl": {
+   "tag": "nl"
+  },
+  "np": {
+   "tag": "ne"
+  },
+  "ny": {
+   "tag": "ny",
+   "ur": "چیچیوا",
+   "ar": "الشيشيوا",
+   "en": "Chichewa"
+  },
+  "ps": {
+   "tag": "ps"
+  },
+  "pt": {
+   "tag": "pt",
+   "ur": "پرتگالی"
+  },
+  "ru": {
+   "tag": "ru"
+  },
+  "rd": {
+   "tag": "ur-Latn",
+   "ur": "رومن اردو",
+   "ar": "الأردية بالحروف اللاتينية",
+   "en": "Roman Urdu"
+  },
+  "hu": {
+   "tag": "ha",
+   "ur": "ہاؤسا"
+  },
+  "sn": {
+   "tag": "si"
+  },
+  "si": {
+   "tag": "sd"
+  },
+  "sw": {
+   "tag": "sw"
+  },
+  "ta": {
+   "tag": "ta"
+  },
+  "te": {
+   "tag": "te"
+  },
+  "th": {
+   "tag": "th"
+  },
+  "tr": {
+   "tag": "tr"
+  },
+  "zh": {
+   "tag": "zh"
+  },
+  "pa": {
+   "tag": "pa"
+  },
+  "skr": {
+   "tag": "skr",
+   "ur": "سرائیکی",
+   "ar": "السرائيكية",
+   "en": "Saraiki"
+  },
+  "ky": {
+   "tag": "ky"
+  },
+  "sv": {
+   "tag": "sv"
+  },
+  "sq": {
+   "tag": "sq"
+  },
+  "so": {
+   "tag": "so"
+  },
+  "no": {
+   "tag": "no"
+  }
  }
 }
