@@ -15,6 +15,9 @@ try {
     console.log(`dawateislami ${l}: ${rows.length} added`);
   }
 } catch (e) { console.log(`::warning::Dawat-e-Islami was left out this time: ${e.message}`); }
+// Read Maududi (readmaududi.com): titles and links only, listed by hand in data/readmaududi.json. The site forbids bulk copying,
+// so nothing is fetched from it here and its covers, texts and files are not used.
+for (const [l, rows] of Object.entries(JSON.parse(readFileSync('data/readmaududi.json', 'utf8')))) if (files[`books-${l}.json`]) { files[`books-${l}.json`].push(...rows); meta.languages[l].group_count = (meta.languages[l].group_count || 0) + rows.length; }
 mkdirSync(dir, { recursive: true });                        // written only once everything has arrived whole
 for (const f in files) { writeFileSync(`${dir}/${f}`, JSON.stringify(files[f])); if (/^books-\w\w\.json$/.test(f)) n += files[f].length; }
 console.log(`saved ${n} records in ${dir}/`);
