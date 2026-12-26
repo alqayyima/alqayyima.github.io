@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dawat, same } from './dawat.mjs';
 import { minhaj } from './minhaj.mjs';
+import { shia } from './shia.mjs';
 const site = JSON.parse(readFileSync('data/site.json', 'utf8')), { remote } = site.feed, dir = process.env.FEED_DIR || 'data/feed';
 try { await minhaj(site); } catch (e) { console.log(`::warning::Minhaj Books could not be read this time, only data/books.csv is used: ${e.message}`); }
 const get = async n => { for (let i = 1; ; i++) try { const r = await fetch((process.env.FEED_URL || remote) + n); if (!r.ok) throw new Error(`${n}: HTTP ${r.status}`); return await r.json(); } catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 2000 * i)); } };
@@ -18,6 +19,7 @@ try {
 // Read Maududi (readmaududi.com): titles and links only, listed by hand in data/readmaududi.json. The site forbids bulk copying,
 // so nothing is fetched from it here and its covers, texts and files are not used.
 for (const [l, rows] of Object.entries(JSON.parse(readFileSync('data/readmaududi.json', 'utf8')))) if (files[`books-${l}.json`]) { files[`books-${l}.json`].push(...rows); meta.languages[l].group_count = (meta.languages[l].group_count || 0) + rows.length; }
+try { const rows = await shia(); files['books-ur.json'].push(...rows); meta.languages.ur.group_count = (meta.languages.ur.group_count || 0) + rows.length; } catch (e) { console.log(`::warning::Shia Books was left out this time: ${e.message}`); }
 mkdirSync(dir, { recursive: true });                        // written only once everything has arrived whole
 for (const f in files) { writeFileSync(`${dir}/${f}`, JSON.stringify(files[f])); if (/^books-\w\w\.json$/.test(f)) n += files[f].length; }
 console.log(`saved ${n} records in ${dir}/`);
