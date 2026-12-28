@@ -137,9 +137,10 @@ addEventListener('popstate', () => { if (x && !location.hash) draw('route'); });
 
 const th = mem.get('theme'); if (th && !root.dataset.theme) root.dataset.theme = th;
 try {
-  const { site, books } = await json('catalog.json'), lang = T[mem.get('lang')] ? mem.get('lang') : 'ur';
+  const { site, books, fresh = {} } = await json('catalog.json'), lang = T[mem.get('lang')] ? mem.get('lang') : 'ur';
   setup(site.aliases, site.subjects, site.sameAuthor); own = books.map(b => fromOwn(b, site));
   x = { site, subj: Object.fromEntries(site.subjects.map(s => [s.id, s])), lang, L: T[lang], href, aid: authorId, per: 24, preview: root.dataset.preview === '1', books: ['all', ...LANGS].includes(mem.get('books')) ? mem.get('books') : 'ur' };
+  x.fresh = Object.entries(fresh).flatMap(([l, rows]) => fromFeed(rows, l, {}, {}, site.feed.hideMaslak, site.authorNames));
   x.f = blank();
   meta = await feed('meta.json').then(m => ({ authors: {}, languages: {}, ...m })).catch(() => meta);
   if (x.preview) {

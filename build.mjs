@@ -55,11 +55,14 @@ const own = books.map(b => fromOwn(b, site)), load = f => JSON.parse(rd(`${feed}
 const all = order([...own.filter(b => b.lang === 'ur'), ...(have ? fromFeed(load('books-ur.json'), 'ur', meta.authors, {}, site.feed.hideMaslak, site.authorNames) : [])], site.featured);
 const tally = { all: all.length, maslak: {}, tongue: {}, subject: {}, sec: {}, src: {}, century: {} };
 for (const b of all) { for (const k of ['maslak', 'subject', 'src', 'century']) if (b[k]) tally[k][b[k]] = (tally[k][b[k]] || 0) + 1; b.sec.forEach(s => tally.sec[s] = (tally.sec[s] || 0) + 1); }
+// The newest books that can be read online, for the front page. They travel in catalog.json, so they show before the long lists arrive.
+const added = preview || !existsSync('data/new.json') ? {} : JSON.parse(rd('data/new.json', 'utf8'));
+const fresh = Object.fromEntries(Object.entries(added).map(([l, rows]) => [l, rows.filter(r => r[17]).sort((a, b) => b[22].localeCompare(a[22])).slice(0, 12)]));
 setup(site.aliases, site.subjects, site.sameAuthor);
 const href = (k, b) => k === 'home' ? (preview ? '#home' : './') : k === 'author' ? `${preview ? '' : './'}#author-${b.lang}-${authorId(b.author)}` : k === 'book' ? (!preview && b.own ? `book/${b.id}/` : `${preview ? '' : './'}#book-${b.id}`) : `${preview ? '' : './'}#${k}`;
 const tabs = ['ur', 'ar', 'en', 'hi', 'xx'].map(l => [l, l === 'ur' ? all.length : own.filter(b => b.lang === l).length + (meta.languages[l]?.group_count || (preview && l !== 'xx' ? load(`books-${l}.json`).length : 0))]);
 tabs.unshift(['all', tabs.reduce((n, t) => n + t[1], 0)]);
-const x = { site, subj, lang: 'ur', L: T.ur, href, aid: authorId, per: 24, books: 'ur', all, tally, tabs, saved: [], preview, updated: meta.updated, f: { q: '', page: 1, sort: 'feat' } };
+const x = { fresh: Object.entries(fresh).flatMap(([l, rows]) => fromFeed(rows, l, {}, {}, site.feed.hideMaslak, site.authorNames)), site, subj, lang: 'ur', L: T.ur, href, aid: authorId, per: 24, books: 'ur', all, tally, tabs, saved: [], preview, updated: meta.updated, f: { q: '', page: 1, sort: 'feat' } };
 const tpl = rd('src/index.html', 'utf8'), fill = v => tpl.replace(/(href="style\.css|src="app\.js)/g, `$1${stamp()}`).replace(/\{\{(\w+)\}\}/g, (_, k) => v[k]);
 function stamp() { return ver; }
 const put = (p, s) => { mkdirSync(`${out}/${p}`.replace(/\/[^/]*$/, ''), { recursive: true }); writeFileSync(`${out}/${p}`, s); };
@@ -75,14 +78,14 @@ function page(path, { title, desc, app, kind = 'home', id = '', data, img }) {
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
 // Addresses carry a version, so that a visitor never gets a new page with old scripts from the browser's cache.
 const code = ['app.js', 'view.js', 'i18n.js', 'search.js', 'rows.js'], css = rd('src/style.css', 'utf8');
-const ver = preview ? '' : '?v=' + createHash('sha1').update(code.map(f => rd(`src/${f}`, 'utf8')).join('') + css + JSON.stringify([site, books])).digest('hex').slice(0, 8);
+const ver = preview ? '' : '?v=' + createHash('sha1').update(code.map(f => rd(`src/${f}`, 'utf8')).join('') + css + JSON.stringify([site, books, fresh])).digest('hex').slice(0, 8);
 for (const f of code) writeFileSync(`${out}/${f}`, rd(`src/${f}`, 'utf8').replace(/(from '\.\/\w+\.js|json\('catalog\.json)'/g, `$1${ver}'`));
 const font = 'fonts/jameel-noori-nastaleeq.woff2', pieces = [0, 1].map(i => `${font}.part${i}`), ship = !preview && pieces.every(existsSync);
 if (ship) { mkdirSync(`${out}/fonts`); writeFileSync(`${out}/${font}`, Buffer.concat(pieces.map(f => rd(f)))); }   // kept in two pieces: GitHub's web upload prefers small files
 if (have) cpSync(feed, `${out}/data`, { recursive: true });
 if (preview) put('covers.json', JSON.stringify(Object.fromEntries(readdirSync('covers').map(f => [`covers/${f}`, rd(`covers/${f}`, 'base64')]))));   // the preview is one small bundle
 put('style.css', css.replace('/*FONT*/', ship ? `,url(${font}) format("woff2")` : ''));
-put('catalog.json', JSON.stringify({ site, books }));
+put('catalog.json', JSON.stringify({ site, books, fresh }));
 
 const name = site.name.ur;
 page('', { title: name, desc: 'اردو، عربی، انگریزی اور ہندی اسلامی کتب کا مفت آن لائن کتب خانہ۔ فن، مسلک، صدی یا مصنف کے لحاظ سے تلاش کریں اور کتاب پڑھیں۔', app: V.list(x, preview ? all.map(b => ({ ...b, cover: '' })) : all), data: { '@type': 'WebSite', name, alternateName: site.name.en, url: base + '/', inLanguage: ['ur', 'ar', 'en'] } });

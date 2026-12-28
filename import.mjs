@@ -1,5 +1,5 @@
 // node import.mjs : saves the full catalogue in data/feed/: the feed itself and the Dawat-e-Islami books it lacks. Also reads Minhaj Books.
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dawat, same } from './dawat.mjs';
 import { minhaj } from './minhaj.mjs';
 import { shia } from './shia.mjs';
@@ -26,6 +26,11 @@ try {
 // so nothing is fetched from it here and its covers, texts and files are not used.
 for (const [l, rows] of Object.entries(JSON.parse(readFileSync('data/readmaududi.json', 'utf8')))) if (files[`books-${l}.json`]) { files[`books-${l}.json`].push(...rows); meta.languages[l].group_count = (meta.languages[l].group_count || 0) + rows.length; }
 try { const rows = await shia(); files['books-ur.json'].push(...rows); meta.languages.ur.group_count = (meta.languages.ur.group_count || 0) + rows.length; } catch (e) { console.log(`::warning::Shia Books was left out this time: ${e.message}`); }
+// New books, checked by hand and listed in data/new.json. The same filter as the feed's runs on them, and an id is never used twice.
+if (existsSync('data/new.json')) for (const [l, rows] of Object.entries(JSON.parse(readFileSync('data/new.json', 'utf8')))) if (files[`books-${l}.json`]) {
+  const ids = new Set(files[`books-${l}.json`].map(r => r[0])), add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak));
+  files[`books-${l}.json`].push(...add); meta.languages[l].group_count = (meta.languages[l].group_count || 0) + add.length; console.log(`new.json ${l}: ${add.length} of ${rows.length} added`);
+}
 mkdirSync(dir, { recursive: true });                        // written only once everything has arrived whole
 for (const f in files) { writeFileSync(`${dir}/${f}`, JSON.stringify(files[f])); if (/^books-\w\w\.json$/.test(f)) n += files[f].length; }
 console.log(`saved ${n} records in ${dir}/`);
