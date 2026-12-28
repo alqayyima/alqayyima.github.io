@@ -31,6 +31,14 @@ if (existsSync('data/new.json')) for (const [l, rows] of Object.entries(JSON.par
   const ids = new Set(files[`books-${l}.json`].map(r => r[0])), add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak));
   files[`books-${l}.json`].push(...add); meta.languages[l].group_count = (meta.languages[l].group_count || 0) + add.length; console.log(`new.json ${l}: ${add.length} of ${rows.length} added`);
 }
+// Aljam3 (aljam3.com): titles and links only, one line per book in data/aljam3.json: [number there, title, author, subject, pages].
+// They come after every other book, carry no covers, and pass the same filter.
+if (existsSync('data/aljam3.json') && files['books-ar.json']) {
+  const added = '2026-12-28', page = id => `https://aljam3.com/ar/${id}`, ids = new Set(files['books-ar.json'].map(r => r[0]));
+  const rows = JSON.parse(readFileSync('data/aljam3.json', 'utf8')).map(([id, title, author, subject, pages]) => [`aljam3:${id}`, title, author, subject, null, null, `aljam3:${id}`, 0, '', 'aljam3', '', '', '', '', page(id), '', '', page(id), null, '', pages, '', added]);
+  const add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak)); files['books-ar.json'] = files['books-ar.json'].concat(add);
+  meta.languages.ar.group_count = (meta.languages.ar.group_count || 0) + add.length; console.log(`aljam3 ar: ${add.length} of ${rows.length} added`);
+}
 mkdirSync(dir, { recursive: true });                        // written only once everything has arrived whole
 for (const f in files) { writeFileSync(`${dir}/${f}`, JSON.stringify(files[f])); if (/^books-\w\w\.json$/.test(f)) n += files[f].length; }
 console.log(`saved ${n} records in ${dir}/`);
