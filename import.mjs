@@ -47,15 +47,17 @@ if (existsSync('data/aljam3.json') && files['books-ar.json']) {
   const add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak)); files['books-ar.json'] = files['books-ar.json'].concat(add);
   meta.languages.ar.group_count = (meta.languages.ar.group_count || 0) + add.length; console.log(`aljam3 ar: ${add.length} of ${rows.length} added`);
 }
-// Urdu books on archive.org that the feed lacks: titles and links only, one line per book in data/archive-ur.json:
+// Books on archive.org that the feed lacks: titles and links only, one line per book in data/archive-ur.json and data/archive-en.json:
 // [archive.org identifier, title, author, subject, pages, identifier of the first volume (only for later volumes)].
 // An identifier that has since appeared in any language of the feed is left out, so no book comes twice.
-if (existsSync('data/archive-ur.json') && files['books-ur.json']) {
-  const added = '2026-12-28', at = 'https://archive.org/', ids = new Set(Object.keys(meta.languages).flatMap(l => files[`books-${l}.json`].map(r => r[0])));
-  const rows = JSON.parse(readFileSync('data/archive-ur.json', 'utf8')).map(([id, title, author, subject, pages, work]) => { const e = encodeURIComponent(id); return [id, title, author, subject, null, null, work || id, 0, '', 'archive', '', '', '', '', `${at}details/${e}`, `${at}download/${e}`, `${at}services/img/${e}`, `${at}details/${e}?view=theater`, null, '', pages || '', '', added]; });
-  const add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak)); files['books-ur.json'] = files['books-ur.json'].concat(add);
-  meta.languages.ur.group_count = (meta.languages.ur.group_count || 0) + new Set(add.map(r => r[6])).size; console.log(`archive.org ur: ${add.length} of ${rows.length} added`);
-}
+const fromArchive = l => {
+  const file = `data/archive-${l}.json`, name = `books-${l}.json`; if (!existsSync(file) || !files[name]) return;
+  const added = '2026-12-28', at = 'https://archive.org/', ids = new Set(Object.keys(meta.languages).flatMap(k => files[`books-${k}.json`].map(r => r[0])));
+  const rows = JSON.parse(readFileSync(file, 'utf8')).map(([id, title, author, subject, pages, work]) => { const e = encodeURIComponent(id); return [id, title, author, subject, null, null, work || id, 0, '', 'archive', '', '', '', '', `${at}details/${e}`, `${at}download/${e}`, `${at}services/img/${e}`, `${at}details/${e}?view=theater`, null, '', pages || '', '', added]; });
+  const add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak)); files[name] = files[name].concat(add);
+  meta.languages[l].group_count = (meta.languages[l].group_count || 0) + new Set(add.map(r => r[6])).size; console.log(`archive.org ${l}: ${add.length} of ${rows.length} added`);
+};
+fromArchive('ur');
 // Arabic Collections Online (aco.dlib.nyu.edu): scanned Arabic books of university libraries, titles and links only, one line per book
 // in data/aco.json: [its number there, title, author, subject, year].
 if (existsSync('data/aco.json') && files['books-ar.json']) {
@@ -78,6 +80,7 @@ if (existsSync('data/islamhouse.json')) {
   }
   console.log(`islamhouse: ${JSON.stringify(sum)} added`);
 }
+fromArchive('en');                                          // after everything else, so that no older book moves
 mkdirSync(dir, { recursive: true });                        // written only once everything has arrived whole
 for (const f in files) { writeFileSync(`${dir}/${f}`, JSON.stringify(files[f])); if (/^books-\w\w\.json$/.test(f)) n += files[f].length; }
 console.log(`saved ${n} records in ${dir}/`);
