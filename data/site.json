@@ -284,7 +284,8 @@
   "islamtheworld": "Islam the World Religion",
   "readmaududi": "Read Maududi",
   "shiabooks": "شیعہ بکس",
-  "rissc": "شاہی مرکز اردن (RISSC)"
+  "rissc": "شاہی مرکز اردن (RISSC)",
+  "cps": "سی پی ایس انٹرنیشنل (CPS)"
  },
  "famous": {
   "ur": [
@@ -524,6 +525,78 @@
    "ur": "نارویجن",
    "ar": "النرويجية",
    "en": "Norwegian"
+  },
+  "uk": {
+   "tag": "uk"
+  },
+  "fil": {
+   "tag": "fil"
+  },
+  "mya": {
+   "tag": "my",
+   "ur": "برمی",
+   "ar": "البورمية",
+   "en": "Burmese"
+  },
+  "ml": {
+   "tag": "ml"
+  },
+  "mr": {
+   "tag": "mr"
+  },
+  "dv": {
+   "tag": "dv",
+   "ur": "دیویہی (مالدیپی)",
+   "ar": "المالديفية",
+   "en": "Dhivehi"
+  },
+  "ja": {
+   "tag": "ja"
+  },
+  "mni": {
+   "tag": "mni"
+  },
+  "ro": {
+   "tag": "ro",
+   "ur": "رومانیائی"
+  },
+  "cs": {
+   "tag": "cs"
+  },
+  "doi": {
+   "tag": "doi"
+  },
+  "pl": {
+   "tag": "pl",
+   "ur": "پولش"
+  },
+  "be": {
+   "tag": "be"
+  },
+  "he": {
+   "tag": "he"
+  },
+  "bg": {
+   "tag": "bg"
+  },
+  "bs": {
+   "tag": "bs"
+  },
+  "uz": {
+   "tag": "uz"
+  },
+  "rw": {
+   "tag": "rw",
+   "ur": "کنیاروانڈا"
+  },
+  "sna": {
+   "tag": "sn",
+   "ur": "شونا",
+   "ar": "الشونا",
+   "en": "Shona"
+  },
+  "vi": {
+   "tag": "vi"
   }
  }
 }
