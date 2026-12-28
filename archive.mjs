@@ -7,10 +7,9 @@
 //   data/removed.json              ids the library itself has taken out; they never come back
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { hidden } from './hide.mjs';
+import { hidden, removed } from './hide.mjs';
 import { same } from './dawat.mjs';
 const DIR = process.env.ARCHIVE_DIR || 'data/archive', work = r => r[6] || r[0];
-const removed = new Set(existsSync('data/removed.json') ? JSON.parse(readFileSync('data/removed.json', 'utf8')) : []);
 const inRepo = r => r[22] || r[9] === 'readmaududi';      // these are already files of the repository
 
 export function record() {
@@ -41,12 +40,13 @@ export function restore(rec, files, meta, hideMaslak) {
   for (const l of new Set([...Object.keys(meta.languages), ...Object.keys(rec.books)])) {
     const name = `books-${l}.json`;
     if (!files[name]) { files[name] = []; files[`books-${l}-top.json`] = []; files[`sections-${l}.json`] = {}; meta.languages[l] = { group_count: 0 }; }
-    if (removed.size) files[name] = files[name].filter(r => !removed.has(r[0]));
+    const all = files[name], stay = all.filter(r => !removed.has(r[0]));       // the feed's own rows were filtered already, these came from the other sources
+    if (stay.length < all.length) { meta.languages[l].group_count -= new Set(all.map(work)).size - new Set(stay.map(work)).size; files[name] = stay; }
     const rows = files[name], ids = new Set(rows.map(r => r[0])), works = new Set(rows.map(work)), pages = new Set(rows.filter(r => r[9] === 'dawateislami').map(r => same(r[14])));
     const old = rec.books[l] || new Map(), add = rows.filter(r => !old.has(r[0]) && !inRepo(r)); if (add.length) fresh.books[l] = add;
     let back = 0;
     for (const r of old.values()) {
-      if (ids.has(r[0]) || removed.has(r[0]) || hidden(r, hideMaslak) || (r[9] === 'dawateislami' && pages.has(same(r[14])))) continue;
+      if (ids.has(r[0]) || hidden(r, hideMaslak) || (r[9] === 'dawateislami' && pages.has(same(r[14])))) continue;
       rows.push(r); kept.push([l, r[0], r[1], r[2], r[9]]); back++;
       if (!works.has(work(r))) { works.add(work(r)); meta.languages[l].group_count = (meta.languages[l].group_count || 0) + 1; }
     }
