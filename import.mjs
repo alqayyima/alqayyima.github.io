@@ -4,11 +4,17 @@ import { dawat, same } from './dawat.mjs';
 import { minhaj } from './minhaj.mjs';
 import { shia } from './shia.mjs';
 import { hidden } from './hide.mjs';
+import { record, offline, restore, minhajRows, save } from './archive.mjs';
 const site = JSON.parse(readFileSync('data/site.json', 'utf8')), { remote } = site.feed, dir = process.env.FEED_DIR || 'data/feed';
 try { await minhaj(site); } catch (e) { console.log(`::warning::Minhaj Books could not be read this time, only data/books.csv is used: ${e.message}`); }
 const get = async n => { for (let i = 1; ; i++) try { const r = await fetch((process.env.FEED_URL || remote) + n); if (!r.ok) throw new Error(`${n}: HTTP ${r.status}`); return await r.json(); } catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 2000 * i)); } };
-const meta = await get('meta.json'), files = { 'meta.json': meta }; let n = 0;
-for (const l of Object.keys(meta.languages)) for (const f of [`books-${l}.json`, `books-${l}-top.json`, `sections-${l}.json`]) files[f] = await get(f);
+const rec = record(), minhajNew = minhajRows(rec); let meta, files, down = false, n = 0;
+try {
+  meta = await get('meta.json'); files = { 'meta.json': meta };
+  for (const l of Object.keys(meta.languages)) for (const f of [`books-${l}.json`, `books-${l}-top.json`, `sections-${l}.json`]) files[f] = await get(f);
+} catch (e) {                                               // the feed is offline: the library's own record takes its place
+  const o = offline(rec); if (!o) throw e; ({ meta, files } = o); down = true; console.log(`::warning::The feed did not answer (${e.message}). The library's own record is used.`);
+}
 for (const l of Object.keys(meta.languages)) {          // books the library leaves out are never published, see hide.mjs
   const work = r => r[6] || r[0], all = files[`books-${l}.json`], keep = all.filter(r => !hidden(r, site.feed.hideMaslak)), left = new Set(keep.map(work)), gone = new Set(all.map(work).filter(k => !left.has(k)));
   files[`books-${l}.json`] = keep; files[`books-${l}-top.json`] = files[`books-${l}-top.json`].filter(r => !hidden(r, site.feed.hideMaslak));
@@ -26,6 +32,8 @@ try {
 // so nothing is fetched from it here and its covers, texts and files are not used.
 for (const [l, rows] of Object.entries(JSON.parse(readFileSync('data/readmaududi.json', 'utf8')))) if (files[`books-${l}.json`]) { files[`books-${l}.json`].push(...rows); meta.languages[l].group_count = (meta.languages[l].group_count || 0) + rows.length; }
 try { const rows = await shia(); files['books-ur.json'].push(...rows); meta.languages.ur.group_count = (meta.languages.ur.group_count || 0) + rows.length; } catch (e) { console.log(`::warning::Shia Books was left out this time: ${e.message}`); }
+// Books that a source has taken off its list, or whose source is offline today, come back from the library's own record.
+const found = restore(rec, files, meta, site.feed.hideMaslak); save(rec, found, minhajNew, down, meta);
 // New books, checked by hand and listed in data/new.json. The same filter as the feed's runs on them, and an id is never used twice.
 if (existsSync('data/new.json')) for (const [l, rows] of Object.entries(JSON.parse(readFileSync('data/new.json', 'utf8')))) if (files[`books-${l}.json`]) {
   const ids = new Set(files[`books-${l}.json`].map(r => r[0])), add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak));
