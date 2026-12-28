@@ -51,7 +51,7 @@ ${list('src', L.source, from('src', x.site.sources))}
 export const bar = x => `<button type="button" class="btn menu" id="menu" aria-controls="side">${x.L.menu}</button><form role="search" id="find"><input id="q" type="search" autocomplete="off" aria-label="${x.L.phs}" placeholder="${x.L.phs}" value="${esc(x.f.q)}"></form>
 <label class="sort"><span>${x.L.sort}</span><select id="sort">${Object.entries(x.L.sorts).map(([k, l]) => `<option value="${k}"${x.f.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
 
-const famous = x => { const f = x.site.famous; return x.books === 'all' ? [...f.ur.slice(0, 6), ...f.ar.slice(0, 4), ...f.en.slice(1, 3), ...f.hi.slice(0, 1)] : f[x.books]; };
+const famous = x => { const f = x.site.famous; return x.books === 'all' ? [...f.ur.slice(0, 2), ...f.ar.slice(0, 4), ...f.en.slice(1, 3), ...f.hi.slice(0, 1)] : f[x.books]; };
 export function list(x, r) {
   const { L, f, tally } = x, on = ['tongue', 'maslak', 'subject', 'sec', 'src', 'century'].filter(k => f[k]);
   const name = { tongue: v => esc(tongue(v, x)), maslak: v => L.maslaks[v], subject: v => esc(x.subj[v][x.lang]), sec: v => L.sec[v], src: v => esc(x.site.sources[v] || v), century: v => L.cent(v) };
