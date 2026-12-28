@@ -56,6 +56,28 @@ if (existsSync('data/archive-ur.json') && files['books-ur.json']) {
   const add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak)); files['books-ur.json'] = files['books-ur.json'].concat(add);
   meta.languages.ur.group_count = (meta.languages.ur.group_count || 0) + new Set(add.map(r => r[6])).size; console.log(`archive.org ur: ${add.length} of ${rows.length} added`);
 }
+// Arabic Collections Online (aco.dlib.nyu.edu): scanned Arabic books of university libraries, titles and links only, one line per book
+// in data/aco.json: [its number there, title, author, subject, year].
+if (existsSync('data/aco.json') && files['books-ar.json']) {
+  const added = '2026-12-28', page = id => `https://aco.dlib.nyu.edu/book/${id}/1`, ids = new Set(files['books-ar.json'].map(r => r[0]));
+  const rows = JSON.parse(readFileSync('data/aco.json', 'utf8')).map(([id, title, author, subject, year]) => [`aco:${id}`, title, author, subject, null, null, `aco:${id}`, 0, year, 'aco', '', '', '', '', page(id), '', '', page(id), null, '', '', '', added]);
+  const add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak)); files['books-ar.json'] = files['books-ar.json'].concat(add);
+  meta.languages.ar.group_count = (meta.languages.ar.group_count || 0) + add.length; console.log(`aco ar: ${add.length} of ${rows.length} added`);
+}
+// IslamHouse (islamhouse.com): titles and links from its public API, by language in data/islamhouse.json:
+// [its number there, title, author, subject, PDF, cover]; PDF and cover are addresses under https://d1.islamhouse.com/data/.
+// Languages without a list of their own go under 'other languages', with the code used in site.json (tongues).
+if (existsSync('data/islamhouse.json')) {
+  const added = '2026-12-28', file = f => f && `https://d1.islamhouse.com/data/${f}`, own = ['ar', 'ur', 'en', 'hi'], sum = {};
+  for (const [code, list] of Object.entries(JSON.parse(readFileSync('data/islamhouse.json', 'utf8')))) {
+    const l = own.includes(code) ? code : 'xx', name = `books-${l}.json`; if (!files[name]) continue;
+    const at = l === 'xx' ? site.tongues[code]?.tag || code : code, page = id => `https://islamhouse.com/${at}/books/${id}/`, ids = new Set(files[name].map(r => r[0]));
+    const rows = list.map(([id, title, author, subject, pdf, cover]) => [`islamhouse:${id}`, title, author, subject, null, null, `islamhouse:${id}`, 0, '', 'islamhouse', '', '', '', '', page(id), file(pdf), file(cover), page(id), null, l === 'xx' ? code : '', '', '', added]);
+    const add = rows.filter(r => !ids.has(r[0]) && !hidden(r, site.feed.hideMaslak)); files[name] = files[name].concat(add);
+    meta.languages[l].group_count = (meta.languages[l].group_count || 0) + add.length; sum[l] = (sum[l] || 0) + add.length;
+  }
+  console.log(`islamhouse: ${JSON.stringify(sum)} added`);
+}
 mkdirSync(dir, { recursive: true });                        // written only once everything has arrived whole
 for (const f in files) { writeFileSync(`${dir}/${f}`, JSON.stringify(files[f])); if (/^books-\w\w\.json$/.test(f)) n += files[f].length; }
 console.log(`saved ${n} records in ${dir}/`);

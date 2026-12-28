@@ -285,7 +285,7 @@
   "readmaududi": "Read Maududi",
   "shiabooks": "شیعہ بکس",
   "rissc": "شاہی مرکز اردن (RISSC)",
-  "cps": "سی پی ایس انٹرنیشنل (CPS)", "aljam3": "الجامع (aljam3.com)"
+  "cps": "سی پی ایس انٹرنیشنل (CPS)", "aljam3": "الجامع (aljam3.com)", "aco": "المجموعات العربية على الانترنت (ACO)", "islamhouse": "اسلام ہاؤس (IslamHouse)"
  },
  "famous": {
   "ur": [
@@ -593,6 +593,75 @@
   },
   "vi": {
    "tag": "vi"
+  },
+  "hun": {
+   "tag": "hu"
+  },
+  "tl": {
+   "tag": "tl",
+   "ur": "ٹیگالوگ",
+   "ar": "التاغالوغية",
+   "en": "Tagalog"
+  },
+  "ilp": {
+   "tag": "ilp",
+   "ur": "ایرانون",
+   "ar": "الإيرانونية",
+   "en": "Iranun"
+  },
+  "mdh": {
+   "tag": "mdh",
+   "ur": "ماگوئنداناؤ",
+   "ar": "الماغوينداناوية",
+   "en": "Maguindanao"
+  },
+  "mnk": {
+   "tag": "mnk",
+   "ur": "مینڈنکا",
+   "ar": "الماندنكا",
+   "en": "Mandinka"
+  },
+  "dag": {
+   "tag": "dag",
+   "ur": "دگبانی",
+   "ar": "الداغبانية",
+   "en": "Dagbani"
+  },
+  "ber": {
+   "tag": "ber",
+   "ur": "بربر",
+   "ar": "الأمازيغية",
+   "en": "Berber"
+  },
+  "ff": {
+   "tag": "ff",
+   "ur": "فولانی",
+   "ar": "الفولانية",
+   "en": "Fula"
+  },
+  "rn": {
+   "tag": "rn",
+   "ur": "کیرونڈی",
+   "ar": "الكيروندية",
+   "en": "Kirundi"
+  },
+  "ce": {
+   "tag": "ce",
+   "ur": "چیچن",
+   "ar": "الشيشانية",
+   "en": "Chechen"
+  },
+  "nqo": {
+   "tag": "nqo",
+   "ur": "اینکو",
+   "ar": "أنكو",
+   "en": "N’Ko"
+  },
+  "ks": {
+   "tag": "ks",
+   "ur": "کشمیری",
+   "ar": "الكشميرية",
+   "en": "Kashmiri"
   }
  }
 }
