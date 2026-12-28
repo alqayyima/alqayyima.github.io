@@ -67,7 +67,7 @@ const tpl = rd('src/index.html', 'utf8'), fill = v => tpl.replace(/(href="style\
 function stamp() { return ver; }
 const put = (p, s) => { mkdirSync(`${out}/${p}`.replace(/\/[^/]*$/, ''), { recursive: true }); writeFileSync(`${out}/${p}`, s); };
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
-const parts = () => ({ mark: V.mark, brand: V.esc(site.name.ur), side: V.side(x), bar: V.bar(x), footer: V.footer(x), dock: V.dock(x) });
+const parts = () => ({ logo: V.logo(x), side: V.side(x), bar: V.bar(x), footer: V.footer(x), dock: V.dock(x) });
 function page(path, { title, desc, app, kind = 'home', id = '', data, img }) {
   const up = '../'.repeat(path.split('/').length - 1) || './', url = `${base}/${path}`, e = V.esc;
   const head = preview
@@ -82,6 +82,7 @@ const ver = preview ? '' : '?v=' + createHash('sha1').update(code.map(f => rd(`s
 for (const f of code) writeFileSync(`${out}/${f}`, rd(`src/${f}`, 'utf8').replace(/(from '\.\/\w+\.js|json\('catalog\.json)'/g, `$1${ver}'`));
 const font = 'fonts/jameel-noori-nastaleeq.woff2', pieces = [0, 1].map(i => `${font}.part${i}`), ship = !preview && pieces.every(existsSync);
 if (ship) { mkdirSync(`${out}/fonts`); writeFileSync(`${out}/${font}`, Buffer.concat(pieces.map(f => rd(f)))); }   // kept in two pieces: GitHub's web upload prefers small files
+cpSync('img', `${out}/img`, { recursive: true });
 if (have) cpSync(feed, `${out}/data`, { recursive: true });
 if (preview) put('covers.json', JSON.stringify(Object.fromEntries(readdirSync('covers').map(f => [`covers/${f}`, rd(`covers/${f}`, 'base64')]))));   // the preview is one small bundle
 put('style.css', css.replace('/*FONT*/', ship ? `,url(${font}) format("woff2")` : ''));

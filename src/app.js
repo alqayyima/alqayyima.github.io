@@ -80,7 +80,7 @@ function draw(move) {
   x.tabs.unshift(['all', x.tabs.reduce((n, t) => n + t[1], 0)]);
   root.lang = x.lang; root.dir = x.L.dir;
   $('#side').innerHTML = V.side(x); $('#side').scrollTop = scroll; $('footer').innerHTML = V.footer(x); $('#dock').innerHTML = V.dock(x); theme();
-  $('#brand2').textContent = x.site.name[x.lang];
+  $('#brand2').innerHTML = V.logo(x);
   if (move !== 'side') {
     if (at !== 'q' || move === 'route') $('#bar').innerHTML = V.bar(x);
     let name = '';

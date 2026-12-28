@@ -15,6 +15,9 @@ const tt = (b, x) => b.lang === 'xx' ? `<span class="t" lang="${(x.site.tongues[
 const t = s => `<span class="t" lang="${script(s)}" dir="auto">${txt(s)}</span>`;
 const out = (href, label, cls = '') => href ? `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : '';
 const star = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const LOGO = { ur: [720, 200], ar: [720, 200], en: [720, 173] };
+// The library's logo in the language of the page. Its own colours are dark, so style.css sets it on a light plate.
+export const logo = x => `<img class="logo" src="img/logo-${x.lang}.webp" width="${LOGO[x.lang][0]}" height="${LOGO[x.lang][1]}" alt="${esc(x.site.name[x.lang])}. ${esc(x.L.sub)}">`;
 export const mark = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7c5 4.5 8 7.5 8 12H16c0-4.5 3-7.5 8-12z" fill="currentColor"/><path d="M24 23v17M24 25c-4-3.5-9-4-14-3v15c5-1 10-.5 14 3 4-3.5 9-4 14-3V22c-5-1-10-.5-14 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 
 export const cover = b => `<span class="cover"><span class="blank" lang="ur" dir="auto">${txt(b.title)}</span>${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
@@ -33,7 +36,7 @@ export function side(x) {
   const from = (key, map) => Object.entries(map).map(([k, l]) => [k, esc(l), tally[key][k]]);
   const secs = from('sec', L.sec).filter(e => e[2]);
   return `<button type="button" class="shut" id="shut" aria-label="${L.close}">✕</button>
-<a class="brand" href="${x.href('home')}"><span class="seal">${mark}</span><span><b>${esc(x.site.name[x.lang])}</b><small>${L.sub}</small></span></a>
+<a class="brand" href="${x.href('home')}">${logo(x)}</a>
 <div class="langs">${[['ur', 'اردو'], ['ar', 'العربية'], ['en', 'English']].map(([k, n]) => `<button type="button" id="lang-${k}" data-ui="${k}" lang="${k}" aria-pressed="${k === x.lang}">${n}</button>`).join('')}</div>
 <button type="button" class="theme" id="theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
 <ul>${x.tabs.filter(([k, n]) => k !== 'xx' || n || x.books === 'xx').map(([k, n]) => row(`id="tab-${k}" data-books="${k}"`, L.books[k], n, k === x.books && x.route !== 'saved')).join('')}
