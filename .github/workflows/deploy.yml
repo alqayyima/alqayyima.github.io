@@ -6,7 +6,7 @@ on:
     - cron: "47 22 * * *"   # 3:47 am in Pakistan
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write   # to save the library's own record of its books
   pages: write
   id-token: write
 concurrency:
@@ -31,6 +31,17 @@ jobs:
           restore-keys: books-
       - name: Save today's copy of the catalogue
         run: node import.mjs || echo "::warning::The feed did not answer. The site will read it live."
+      - name: Save new entries of the library's own record
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git add data/archive
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Record of the books, $(date -u +%F)"
+          for i in 1 2 3; do
+            git push -q origin HEAD:main && exit 0
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' pull -q --rebase --autostash origin main || git rebase --abort || true
+          done
+          echo "::warning::The record could not be saved this time. The next build will save it."
       - run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
