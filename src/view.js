@@ -12,7 +12,7 @@ const spoken = {};
 export function tongue(code, x) { const v = x.site.tongues[code] || { tag: code }; if (v[x.lang]) return v[x.lang]; try { spoken[x.lang] ||= new Intl.DisplayNames([x.lang], { type: 'language' }); return spoken[x.lang].of(v.tag); } catch { return code; } }
 // Titles in other languages carry their own language tag, so the browser picks a fitting font and direction.
 const tt = (b, x) => b.lang === 'xx' ? `<span class="t" lang="${(x.site.tongues[b.tongue] || {}).tag || ''}" dir="auto">${txt(b.title)}</span>` : t(title(b, x));
-const t = s => `<span class="t" lang="${script(s)}">${txt(s)}</span>`;
+const t = s => `<span class="t" lang="${script(s)}" dir="auto">${txt(s)}</span>`;
 const out = (href, label, cls = '') => href ? `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : '';
 const star = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 export const mark = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7c5 4.5 8 7.5 8 12H16c0-4.5 3-7.5 8-12z" fill="currentColor"/><path d="M24 23v17M24 25c-4-3.5-9-4-14-3v15c5-1 10-.5 14 3 4-3.5 9-4 14-3V22c-5-1-10-.5-14 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
@@ -60,9 +60,9 @@ export function list(x, r) {
     : at > 1 ? `<h1 class="sr" tabindex="-1">${L.books[x.books]}</h1>` : `<h1 class="sr" tabindex="-1">${esc(x.site.name[x.lang])}</h1><p class="intro">${L.intro(x.tabs.filter(e => e[1] && e[0] !== 'all').map(([k, n]) => [L.langs[k], num(n)]), num(x.tabs[0][1]))}${x.preview ? ` ${L.preview}` : ''}</p>
 ${Object.keys(L.sec).some(k => tally.sec[k]) ? `<h2>${L.special}</h2><div class="chips">${Object.entries(L.sec).filter(([k]) => tally.sec[k]).map(([k, l]) => `<button type="button" data-f="sec" data-v="${k}">${l} <span>${num(tally.sec[k])}</span></button>`).join('')}</div>` : ''}
 ${famous(x) ? `<h2>${L.famous}</h2><div class="chips">${famous(x).map(q => `<button type="button" data-q="${esc(q)}" lang="${script(q)}">${esc(q)}</button>`).join('')}</div>` : x.books === 'xx' ? `<h2>${L.lang}</h2><div class="chips">${Object.keys(tally.tongue).sort((a, b) => tally.tongue[b] - tally.tongue[a]).map(k => `<button type="button" data-f="tongue" data-v="${esc(k)}">${esc(tongue(k, x))} <span>${num(tally.tongue[k])}</span></button>`).join('')}</div>` : ''}`;
-  const plain = !f.author && !on.length && !f.q && at === 1, near = (x.fresh || []).filter(b => x.books === 'all' || b.lang === x.books), fresh = plain ? near.slice(0, 12) : [];
+  const plain = !f.author && !on.length && !f.q && at === 1, mine = (x.fresh || []).filter(b => b.lang === x.books), fresh = plain ? (mine.length ? mine : x.fresh || []).slice(0, 8) : [];   // a language without new books shows those of the others
   return `<p class="status" role="status">${L.count(num(r.length))}${x.note ? ` · ${x.note}` : ''}</p>${head}
-${fresh.length ? `<h2 id="new">${L.fresh}</h2><p class="status">${L.freshNote}</p>${grid(fresh, x)}<h2>${L.all}</h2>` : ''}
+${fresh.length ? `<h2 id="new">${L.fresh}</h2><p class="status">${L.freshNote}</p>${grid(fresh, { ...x, books: 'all' })}<p class="pager"><button type="button" class="btn" data-fresh="1">${L.freshAll}</button></p><h2>${L.all}</h2>` : ''}
 ${show.length ? grid(show, x) : `<div class="none"><h2>${L.none}</h2><p>${L.noneTip}</p></div>`}
 ${pages > 1 ? `<nav class="pager"><button type="button" class="btn" id="prev"${at === 1 ? ' disabled' : ''}>${L.prev}</button><span>${L.pageOf(num(at), num(pages))}</span><button type="button" class="btn" id="next"${at === pages ? ' disabled' : ''}>${L.next}</button></nav>` : ''}`;
 }
@@ -74,7 +74,7 @@ export function book(b, x) {
   return `<p class="back"><a href="${x.href('browse')}">${L.back}</a></p>
 <article class="sheet"><div class="pic">${cover(b)}</div><div><h1 tabindex="-1">${tt(b, x)}</h1>${b.alt && title(b, x) !== b.alt ? `<p class="alt"><span lang="${script(b.alt)}" dir="auto">${txt(b.alt)}</span></p>` : ''}<p class="tags">${tags(b, x)}</p>
 <dl>${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-<div class="acts">${out(b.read, L.read, 'btn solid')}${b.pdf && b.pdf !== b.read ? out(b.pdf, /archive\.org\/download\/[^/]+$/.test(b.pdf) ? L.files : b.added ? L.down : L.pdf, 'btn') : ''}${out(b.buy, L.buy, 'btn')}${saveBtn(b, x, 1)}${out(b.page, L.page, b.read ? 'btn' : 'btn solid')}${out('https://wa.me/?text=' + encodeURIComponent(title(b, x) + '\n' + b.page), L.wa, 'btn')}</div></div></article>
+<div class="acts">${out(b.read, L.read, 'btn solid')}${b.pdf && (b.added || b.pdf !== b.read) ? out(b.pdf, /archive\.org\/download\/[^/]+$/.test(b.pdf) ? L.files : b.added ? L.down : L.pdf, 'btn') : ''}${out(b.buy, L.buy, 'btn')}${saveBtn(b, x, 1)}${out(b.page, L.page, b.read ? 'btn' : 'btn solid')}${out('https://wa.me/?text=' + encodeURIComponent(title(b, x) + '\n' + b.page), L.wa, 'btn')}</div></div></article>
 <div class="two">${vols.length ? `<section class="sheet"><h2>${L.vols}</h2><ul class="vols">${vols.map(([, r]) => { const u = links(r); return `<li>${t(r[1])}<span>${out(u.read || u.page, L.readS, 'btn')}</span></li>`; }).join('')}</ul></section>` : ''}
 ${b.own ? `<section class="sheet"><h2>${L.toc}</h2>${b.toc.length ? `<ol class="toc" lang="ur" dir="rtl">${b.toc.map(c => `<li>${txt(c)}</li>`).join('')}</ol><p>${out(b.page, L.tocMore)}</p>` : `<p>${L.noToc} ${out(b.page, L.getAll)}</p>`}</section>` : ''}
 <section class="sheet"><h2>${L.cite}</h2><p id="cite">${txt(cite(b, x)).replace(esc(b.page), u => `<bdi dir="ltr">${u}</bdi>`)}</p><button type="button" class="btn solid" id="copy">${L.copyCite}</button></section></div>

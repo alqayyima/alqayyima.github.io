@@ -115,6 +115,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.ui) { x.lang = d.ui; x.L = T[d.ui]; mem.set('lang', d.ui); draw(); $('#bar').innerHTML = V.bar(x); }
   else if (d.books) { x.books = d.books; mem.set('books', d.books); x.f = { ...blank(), author: where()[0] === 'author' ? x.f.author : '' }; $('#q').value = ''; change({}, true); }
+  else if (d.fresh) { x.books = 'all'; mem.set('books', 'all'); x.f = { ...blank(), sec: 'new' }; $('#q').value = ''; change({}, true); }
   else if (d.f) change({ [d.f]: d.v }, true);
   else if (d.q) { $('#q').value = d.q; change({ q: d.q }, true); }
   else if (d.save) { const s = mem.get('saved', []), on = s.includes(d.save); mem.set('saved', on ? s.filter(i => i !== d.save) : [d.save, ...s]); x.saved = mem.get('saved', []); const bk = own.find(o => o.id === d.save) || x.all.find(o => o.id === d.save) || { id: d.save }; b.outerHTML = V.saveBtn(bk, x, b.classList.contains('save')); document.querySelector(`[data-save="${CSS.escape(d.save)}"]`)?.focus(); draw('side'); }
@@ -140,7 +141,7 @@ try {
   const { site, books, fresh = {} } = await json('catalog.json'), lang = T[mem.get('lang')] ? mem.get('lang') : 'ur';
   setup(site.aliases, site.subjects, site.sameAuthor); own = books.map(b => fromOwn(b, site));
   x = { site, subj: Object.fromEntries(site.subjects.map(s => [s.id, s])), lang, L: T[lang], href, aid: authorId, per: 24, preview: root.dataset.preview === '1', books: ['all', ...LANGS].includes(mem.get('books')) ? mem.get('books') : 'ur' };
-  x.fresh = Object.entries(fresh).flatMap(([l, rows]) => fromFeed(rows, l, {}, {}, site.feed.hideMaslak, site.authorNames));
+  x.fresh = Object.entries(fresh).flatMap(([l, rows]) => fromFeed(rows, l, {}, {}, site.feed.hideMaslak, site.authorNames).map((b, i) => [i, b])).sort((a, b) => a[0] - b[0]).map(p => p[1]);
   x.f = blank();
   meta = await feed('meta.json').then(m => ({ authors: {}, languages: {}, ...m })).catch(() => meta);
   if (x.preview) {
