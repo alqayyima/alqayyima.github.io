@@ -2,7 +2,7 @@
 
 منہاج بکس، المکتبۃ الباسقۃ اور دعوتِ اسلامی کی لائبریری کی کتب ایک ہی کتب خانے میں: اردو، عربی، انگریزی، ہندی اور 41 دیگر زبانیں۔ نہ ڈیٹابیس چاہیے، نہ کوئی npm پیکج۔ صرف Node 18 یا اس سے نیا۔
 
-## GitHub Pages (https://alqayyima.github.io)
+## GitHub Pages (https://maktabajamia.com)
 
 1. Repository کا نام `alqayyima.github.io` رکھیں، Public۔
 2. یہ تمام فائلیں `main` برانچ میں ڈالیں، `.github` فولڈر سمیت۔
@@ -30,7 +30,7 @@ node build.mjs
 
 ## لائیو کرنے سے پہلے
 
-1. `data/site.json` میں `url` ابھی https://alqayyima.github.io ہے۔ ڈومین بدلے تو اسے بھی بدلیں۔
+1. `data/site.json` میں `url` ابھی https://maktabajamia.com ہے۔ ڈومین بدلے تو اسے بھی بدلیں۔
 2. کسی مسلک کی کتب نہ دکھانی ہوں تو `feed.hideMaslak` میں لکھیں۔ ایک زمرہ پہلے سے ہٹا ہوا ہے۔
    ممکنہ قدریں: ahlesunnat, deobandi, ahlehadith, shia, ghair_muslim, other, none
 3. المکتبۃ الباسقۃ کے کوڈ اور ڈیٹا کے ساتھ کوئی لائسنس درج نہیں۔ ان سے تحریری اجازت لے لیں۔
